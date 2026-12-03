@@ -767,15 +767,20 @@
   background: var(--inv-ink);
   color: var(--inv-bg);
   border-color: var(--inv-ink);
-}
-
-.spotlight-band .cta-pill__bg {
-  background: var(--inv-accent);
+  box-shadow: 0 0 0 0 var(--btn-shadow-inv);
 }
 
 .spotlight-band .cta-pill:hover {
-  color: var(--inv-bg);
+  background: var(--inv-accent);
+  color: #0f1412;
   border-color: var(--inv-accent);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 0 var(--btn-shadow-inv);
+}
+
+.spotlight-band .cta-pill:active {
+  transform: translateY(0);
+  box-shadow: 0 0 0 0 var(--btn-shadow-inv);
 }
 
 .wse-pin {

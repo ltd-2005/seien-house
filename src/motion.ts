@@ -306,39 +306,11 @@ export function initCustomCursor(): void {
 }
 
 /* ==========================================================================
-   MAGNETIC BUTTONS, DIRECTIONAL HOVER FILLS & POINTER GLINT
+   POINTER GLINT & CARD MICRO-TILT
    ========================================================================== */
 export function bindPointerInteractions(root: ParentNode): () => void {
   if (prefersReduced() || !isFinePointer()) return () => {};
   const cleanups: (() => void)[] = [];
-
-  // Magnetic pull + directional entry fill on buttons
-  root.querySelectorAll<HTMLElement>('[data-magnetic], .cta-pill').forEach((btn) => {
-    const onMove = (e: PointerEvent) => {
-      const r = btn.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
-      btn.style.setProperty('--hx', `${x.toFixed(0)}px`);
-      btn.style.setProperty('--hy', `${y.toFixed(0)}px`);
-
-      if (btn.hasAttribute('data-magnetic')) {
-        const dx = ((x / r.width) - 0.5) * 14;
-        const dy = ((y / r.height) - 0.5) * 10;
-        gsap.to(btn, { x: dx, y: dy, duration: 0.32, ease: 'power3.out', overwrite: 'auto' });
-      }
-    };
-    const onLeave = () => {
-      if (btn.hasAttribute('data-magnetic')) {
-        gsap.to(btn, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
-      }
-    };
-    btn.addEventListener('pointermove', onMove, { passive: true });
-    btn.addEventListener('pointerleave', onLeave);
-    cleanups.push(() => {
-      btn.removeEventListener('pointermove', onMove);
-      btn.removeEventListener('pointerleave', onLeave);
-    });
-  });
 
   // Pointer glint + micro-tilt on photo placeholder plates
   root.querySelectorAll<HTMLElement>('.ph').forEach((plate) => {
