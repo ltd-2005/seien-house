@@ -601,6 +601,38 @@
   gap: 14px;
 }
 
+.craft-preview-stack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-media);
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.craft-preview-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    opacity 0.5s var(--ease-quiet),
+    transform 0.7s var(--ease-settle);
+}
+
+.craft-preview-slide .ph {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.craft-preview-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+
 .craft-preview-meta {
   display: flex;
   flex-direction: column;
@@ -1450,40 +1482,16 @@
   z-index: 0;
 }
 
-/* Top moss accent sweep rule */
-.fact-tile::after,
-.gathering-card::after,
-.yard-mini-card::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent));
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.45s var(--ease-architect);
-  z-index: 2;
-}
-
 .fact-tile:hover,
 .gathering-card:hover,
 .yard-mini-card:hover {
   border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
-  box-shadow: var(--shadow-tint);
 }
 
 .fact-tile:hover::before,
 .gathering-card:hover::before,
 .yard-mini-card:hover::before {
   opacity: 1;
-}
-
-.fact-tile:hover::after,
-.gathering-card:hover::after,
-.yard-mini-card:hover::after {
-  transform: scaleX(1);
 }
 
 .fact-tile > *,

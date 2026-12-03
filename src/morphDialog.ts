@@ -56,12 +56,12 @@ export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPaylo
   activeOrigin = originEl;
   lastFocus = document.activeElement as HTMLElement | null;
 
-  resetCursor();
-  stopScroll();
-
   const originRect = originEl.getBoundingClientRect();
   const originPhoto = originEl.querySelector<HTMLElement>('.ph');
   const originPhotoRect = originPhoto ? originPhoto.getBoundingClientRect() : null;
+
+  resetCursor();
+  stopScroll();
 
   // Render expanded dialog content
   shell.innerHTML = `
@@ -180,7 +180,7 @@ export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPaylo
         duration: 0.16,
         onComplete: () => {
           isAnimating = false;
-          shell.querySelector<HTMLElement>('[data-morph-close]')?.focus();
+          shell.querySelector<HTMLElement>('[data-morph-close]')?.focus({ preventScroll: true });
         },
       }
     );
@@ -237,7 +237,7 @@ export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPaylo
       }
       gsap.set(shell, { clearProps: 'transform' });
       isAnimating = false;
-      shell.querySelector<HTMLElement>('[data-morph-close]')?.focus();
+      shell.querySelector<HTMLElement>('[data-morph-close]')?.focus({ preventScroll: true });
     },
   });
 
@@ -299,7 +299,7 @@ export function closeMorphDialog(opts?: { instant?: boolean; keepScrollLocked?: 
     isAnimating = false;
     if (!opts?.keepScrollLocked) {
       startScroll();
-      lastFocus?.focus();
+      lastFocus?.focus({ preventScroll: true });
     }
     activeOrigin = null;
   };

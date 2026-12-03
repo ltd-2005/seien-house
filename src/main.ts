@@ -10,6 +10,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
 
+import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   BRAND,
@@ -18,6 +19,7 @@ import {
   HERO_PHOTOS,
   HOUSES,
   JOURNAL,
+  READY_PHOTOS,
   escapeHtml,
   photoUrl,
   renderPlaceholder,
@@ -28,6 +30,7 @@ import {
   initFooterWordmark,
   initSmoothScroll,
   playWelcomeIntro,
+  prefersReduced,
   scrollToTarget,
   startScroll,
   stopScroll,
@@ -38,13 +41,13 @@ import { closeMorphDialog, initMorphDialog } from './morphDialog';
 import { AppRouter } from './router';
 
 /* ==========================================================================
-   OVERLAY CONTROLLER (FOCUS RESTORE, ESCAPE, LENIS PAUSE)
+   OVERLAY CONTROLLER (SMOOTH EASE-IN / EASE-OUT, FOCUS RESTORE, ZERO SHIFT)
    ========================================================================== */
 let activeOverlayId: string | null = null;
 let lastFocusEl: HTMLElement | null = null;
 
 function openOverlay(id: string): void {
-  if (activeOverlayId && activeOverlayId !== id) closeOverlay(activeOverlayId);
+  if (activeOverlayId && activeOverlayId !== id) closeOverlay(activeOverlayId, true);
   const el = document.getElementById(id);
   if (!el) return;
   lastFocusEl = document.activeElement as HTMLElement | null;
@@ -54,21 +57,76 @@ function openOverlay(id: string): void {
   if (id === 'nav-drawer') {
     document.getElementById('btn-menu')?.setAttribute('aria-expanded', 'true');
   }
+
+  const scrim = el.querySelector<HTMLElement>('.drawer-scrim');
+  const sheet = el.querySelector<HTMLElement>('.drawer-sheet');
+  if (!prefersReduced() && scrim && sheet) {
+    gsap.killTweensOf([scrim, sheet]);
+    const isSide = sheet.classList.contains('drawer-sheet--side');
+    gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.34, ease: 'power2.out' });
+    gsap.fromTo(
+      sheet,
+      isSide ? { x: 40, opacity: 0 } : { y: 18, scale: 0.98, opacity: 0 },
+      { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.44, ease: 'expo.out', clearProps: 'transform,opacity' }
+    );
+  }
+
   const firstFocusable = el.querySelector<HTMLElement>('input, select, button, a[href]');
-  window.setTimeout(() => firstFocusable?.focus(), 40);
+  window.setTimeout(() => firstFocusable?.focus({ preventScroll: true }), 40);
 }
 
-function closeOverlay(id?: string): void {
+function closeOverlay(id?: string, instant = false): void {
   const targetId = id || activeOverlayId;
   if (!targetId) return;
   const el = document.getElementById(targetId);
-  if (el) el.hidden = true;
   if (targetId === 'nav-drawer') {
     document.getElementById('btn-menu')?.setAttribute('aria-expanded', 'false');
   }
   if (activeOverlayId === targetId) activeOverlayId = null;
-  startScroll();
-  lastFocusEl?.focus();
+
+  const finish = () => {
+    if (el) el.hidden = true;
+    startScroll();
+    lastFocusEl?.focus({ preventScroll: true });
+  };
+
+  const scrim = el?.querySelector<HTMLElement>('.drawer-scrim');
+  const sheet = el?.querySelector<HTMLElement>('.drawer-sheet');
+  if (!el || instant || prefersReduced() || !scrim || !sheet) {
+    finish();
+    return;
+  }
+
+  gsap.killTweensOf([scrim, sheet]);
+  const isSide = sheet.classList.contains('drawer-sheet--side');
+  const tl = gsap.timeline({ onComplete: finish });
+  tl.to(
+    sheet,
+    isSide
+      ? { x: 32, opacity: 0, duration: 0.24, ease: 'power2.in' }
+      : { y: 12, scale: 0.985, opacity: 0, duration: 0.22, ease: 'power2.in' },
+    0
+  ).to(scrim, { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0);
+}
+
+function preloadAllPhotos(): void {
+  const run = () => {
+    const seen = new Set<string>();
+    Object.keys(READY_PHOTOS).forEach((code) => {
+      const url = photoUrl(code);
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    });
+  };
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+  if (typeof ric === 'function') {
+    ric(run);
+  } else {
+    globalThis.setTimeout(run, 300);
+  }
 }
 
 /* ==========================================================================
@@ -305,7 +363,7 @@ async function boot(): Promise<void> {
       return homePage(openReserveDrawer, openFilmModal);
     },
     () => {
-      closeOverlay();
+      closeOverlay(undefined, true);
       closeMorphDialog({ instant: true, keepScrollLocked: true });
     }
   );
@@ -382,6 +440,7 @@ async function boot(): Promise<void> {
   ]);
 
   router.mountInitial();
+  preloadAllPhotos();
   bindPointerInteractions(document.getElementById('site-header') || document);
   bindPointerInteractions(document.getElementById('site-footer') || document);
   initFooterWordmark();
