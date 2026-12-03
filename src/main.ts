@@ -20,8 +20,8 @@ import {
   HERO_PHOTOS,
   HOUSES,
   JOURNAL,
-  PhotoSlot,
   escapeHtml,
+  photoUrl,
   renderPlaceholder,
 } from './data';
 import {
@@ -74,47 +74,8 @@ function closeOverlay(id?: string): void {
 }
 
 /* ==========================================================================
-   LIGHTBOX GALLERY & SIXTY-SECOND FILM STUDY
+   SIXTY-SECOND FILM STUDY
    ========================================================================== */
-let lightboxPlates: PhotoSlot[] = [];
-let lightboxIndex = 0;
-
-function renderLightbox(): void {
-  const stage = document.getElementById('lightbox-stage');
-  const thumbs = document.getElementById('lightbox-thumbs');
-  const count = document.getElementById('lightbox-count');
-  const plate = lightboxPlates[lightboxIndex];
-  if (!stage || !thumbs || !count || !plate) return;
-
-  count.textContent = `${lightboxIndex + 1} of ${lightboxPlates.length}`;
-  stage.innerHTML = renderPlaceholder(plate, { showCaption: true });
-  thumbs.innerHTML = lightboxPlates
-    .map(
-      (p, i) => `
-        <button type="button" class="lightbox-thumb-btn${i === lightboxIndex ? ' is-active' : ''}" data-lb-idx="${i}" aria-label="View plate ${i + 1}">
-          ${renderPlaceholder(p, { showCaption: false })}
-        </button>
-      `
-    )
-    .join('');
-
-  thumbs.querySelectorAll<HTMLButtonElement>('[data-lb-idx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      lightboxIndex = Number(btn.dataset.lbIdx || 0);
-      renderLightbox();
-    });
-  });
-}
-
-function openLightbox(title: string, plates: PhotoSlot[], startIdx = 0): void {
-  lightboxPlates = plates;
-  lightboxIndex = startIdx;
-  const titleEl = document.getElementById('lightbox-title');
-  if (titleEl) titleEl.textContent = title;
-  renderLightbox();
-  openOverlay('lightbox-modal');
-}
-
 function openFilmModal(): void {
   const stage = document.getElementById('film-stage');
   if (stage) {
@@ -315,6 +276,12 @@ async function boot(): Promise<void> {
   initCityClock();
   initMorphDialog();
 
+  const footerBgImg = document.getElementById('footer-bg-img') as HTMLImageElement | null;
+  const footerPhoto = photoUrl('S11');
+  if (footerBgImg && footerPhoto) {
+    footerBgImg.src = footerPhoto;
+  }
+
   const appRoot = document.getElementById('app');
   if (!appRoot) return;
 
@@ -326,7 +293,7 @@ async function boot(): Promise<void> {
       if (clean === '/index') return catalogPage();
       if (clean === '/about') return aboutPage();
       if (clean.startsWith('/house/')) {
-        return housePage(clean.replace('/house/', ''), openReserveDrawer, openLightbox);
+        return housePage(clean.replace('/house/', ''), openReserveDrawer);
       }
       if (clean.startsWith('/drink/')) {
         return drinkPage(clean.replace('/drink/', ''), openReserveDrawer);
@@ -362,26 +329,10 @@ async function boot(): Promise<void> {
     el.addEventListener('click', () => closeOverlay(el.dataset.closeOverlay));
   });
 
-  // Lightbox navigation
-  document.getElementById('lightbox-prev')?.addEventListener('click', () => {
-    lightboxIndex = (lightboxIndex - 1 + lightboxPlates.length) % lightboxPlates.length;
-    renderLightbox();
-  });
-  document.getElementById('lightbox-next')?.addEventListener('click', () => {
-    lightboxIndex = (lightboxIndex + 1) % lightboxPlates.length;
-    renderLightbox();
-  });
-
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && activeOverlayId) {
       closeOverlay();
-    } else if (activeOverlayId === 'lightbox-modal' && e.key === 'ArrowRight') {
-      lightboxIndex = (lightboxIndex + 1) % lightboxPlates.length;
-      renderLightbox();
-    } else if (activeOverlayId === 'lightbox-modal' && e.key === 'ArrowLeft') {
-      lightboxIndex = (lightboxIndex - 1 + lightboxPlates.length) % lightboxPlates.length;
-      renderLightbox();
     }
   });
 
