@@ -1394,6 +1394,46 @@ export const READY_PHOTOS: Record<string, string> = {
   A06: 'photos/A06.webp',
   'MAP-LIGHT': 'photos/MAP-LIGHT.webp',
   'MAP-DARK': 'photos/MAP-DARK.webp',
+  'FOOTER-01': 'photos/FOOTER-01.webp',
+  'P-TEA-01': 'photos/P-TEA-01.webp',
+  'P-COFFEE-01': 'photos/P-COFFEE-01.webp',
+  'P-WAGASHI-01': 'photos/P-WAGASHI-01.webp',
+  'P-DUSK-01': 'photos/P-DUSK-01.webp',
+};
+
+export const PREP_PHOTOS: Record<string, PhotoSlot> = {
+  'P-TEA-01': {
+    code: 'P-TEA-01',
+    label: 'P-TEA-01 / Horsehair silk sifting and stone-milled Uji koicha ritual',
+    caption: 'Fine horsehair sifting of stone-milled Uji matcha into a pre-warmed black Raku chawan beside a steaming cast-iron tetsubin',
+    ratio: '4 / 3',
+    tints: ['#2F523E', '#141B18'],
+    category: 'craft',
+  },
+  'P-COFFEE-01': {
+    code: 'P-COFFEE-01',
+    label: 'P-COFFEE-01 / Hand-stitched cotton flannel nel-drip bloom',
+    caption: 'Aged matte copper gooseneck pouring 84 C remineralized rainwater into an unbleached cotton flannel bloom over Mashiko stoneware',
+    ratio: '4 / 3',
+    tints: ['#3D4540', '#161B18'],
+    category: 'craft',
+  },
+  'P-WAGASHI-01': {
+    code: 'P-WAGASHI-01',
+    label: 'P-WAGASHI-01 / Hand-carved seasonal nerikiri on planed hinoki',
+    caption: 'River-stone grey nerikiri shaped with boxwood tools on planed hinoki beside dark Bizen plates and roasted black soybeans',
+    ratio: '4 / 3',
+    tints: ['#5A615B', '#1C221F'],
+    category: 'craft',
+  },
+  'P-DUSK-01': {
+    code: 'P-DUSK-01',
+    label: 'P-DUSK-01 / Cedar acoustic horn and dusk tea-tail at Tetsudo',
+    caption: 'Hand-turned cedar speaker horn, archival vinyl, and chilled smoked hojicha over clear carved ice under warm washi lantern glow',
+    ratio: '4 / 3',
+    tints: ['#3B3E39', '#111614'],
+    category: 'craft',
+  },
 };
 
 export function photoUrl(code: string): string | null {

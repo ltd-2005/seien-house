@@ -275,7 +275,7 @@ async function boot(): Promise<void> {
   initMorphDialog();
 
   const footerBgImg = document.getElementById('footer-bg-img') as HTMLImageElement | null;
-  const footerPhoto = photoUrl('S11');
+  const footerPhoto = photoUrl('FOOTER-01');
   if (footerBgImg && footerPhoto) {
     footerBgImg.src = footerPhoto;
   }
