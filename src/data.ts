@@ -1346,16 +1346,77 @@ export const ALL_PHOTO_PLATES: PhotoSlot[] = [
   ...RITUAL_COLLECTIONS.map((r) => ({ ...r.photo, route: `/house/${r.yardSlug}` })),
 ];
 
+const BASE_URL = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+
+export const READY_PHOTOS: Record<string, string> = {
+  S01: 'photos/S01.webp',
+  S02: 'photos/S02.webp',
+  S03: 'photos/S03.webp',
+  S04: 'photos/S04.webp',
+  S05: 'photos/S05.webp',
+  S06: 'photos/S06.webp',
+  S07: 'photos/S07.webp',
+  S08: 'photos/S08.webp',
+  S09: 'photos/S09.webp',
+  S10: 'photos/S10.webp',
+  S11: 'photos/S11.webp',
+  S12: 'photos/S12.webp',
+  S13: 'photos/S13.webp',
+  S14: 'photos/S14.webp',
+  S15: 'photos/S15.webp',
+  S16: 'photos/S16.webp',
+  S17: 'photos/S17.webp',
+  S18: 'photos/S18.webp',
+  S19: 'photos/S23.webp',
+  S20: 'photos/S20.webp',
+  S21: 'photos/S21.webp',
+  S22: 'photos/S22.webp',
+  S23: 'photos/S23.webp',
+  S24: 'photos/S07.webp',
+  S25: 'photos/S11.webp',
+  S26: 'photos/S08.webp',
+  S27: 'photos/S27.webp',
+  F01: 'photos/S03.webp',
+  F02: 'photos/S15.webp',
+  F03: 'photos/S08.webp',
+  F04: 'photos/S11.webp',
+  'WSE-A': 'photos/S05.webp',
+  'WSE-B': 'photos/WSE-B.webp',
+  M01: 'photos/M01.webp',
+  M02: 'photos/M02.webp',
+  M03: 'photos/M03.webp',
+  M04: 'photos/M04.webp',
+  A01: 'photos/A01.webp',
+  A02: 'photos/A02.webp',
+  A03: 'photos/A03.webp',
+  A04: 'photos/A04.webp',
+  A05: 'photos/A05.webp',
+  A06: 'photos/A06.webp',
+};
+
+export function photoUrl(code: string): string | null {
+  const rel = READY_PHOTOS[code];
+  return rel ? `${BASE_URL}${rel}` : null;
+}
+
 export function renderPlaceholder(
   slot: PhotoSlot,
-  opts?: { className?: string; showCaption?: boolean; interactive?: boolean; cursor?: string }
+  opts?: { className?: string; showCaption?: boolean; interactive?: boolean; cursor?: string; eager?: boolean }
 ): string {
   const cls = opts?.className ? ` ${opts.className}` : '';
   const cursorAttr = opts?.cursor ? ` data-cursor="${opts.cursor}"` : '';
-  const showCap = opts?.showCaption !== false;
+  const src = photoUrl(slot.code);
+  const showCap = !src && opts?.showCaption !== false;
+  const loadAttr = opts?.eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+
   return `
-    <figure class="ph${cls}" style="--r:${slot.ratio};--a:${slot.tints[0]};--b:${slot.tints[1]};"${cursorAttr}>
-      <div class="ph-in" role="img" aria-label="Photo to come: ${escapeHtml(slot.caption)}">
+    <figure class="ph${src ? ' ph--photo' : ''}${cls}" style="--r:${slot.ratio};--a:${slot.tints[0]};--b:${slot.tints[1]};"${cursorAttr}>
+      <div class="ph-in" ${src ? '' : `role="img" aria-label="Photo to come: ${escapeHtml(slot.caption)}"`}>
+        ${
+          src
+            ? `<img class="ph-img" src="${src}" alt="${escapeHtml(slot.caption)}" ${loadAttr} decoding="async" onload="this.classList.add('is-loaded')" />`
+            : ''
+        }
         <span class="ph-glint" aria-hidden="true"></span>
       </div>
       ${

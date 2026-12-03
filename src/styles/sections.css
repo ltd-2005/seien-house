@@ -939,7 +939,42 @@
   cursor: pointer;
   border: none;
   text-align: left;
+  isolation: isolate;
   transition: flex-grow 0.65s var(--ease-architect);
+}
+
+.mat-panel__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  transform: scale(1.06);
+  transition: transform 0.8s var(--ease-settle);
+}
+
+.mat-panel:hover .mat-panel__bg,
+.mat-panel.is-open .mat-panel__bg {
+  transform: scale(1);
+}
+
+.mat-panel__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgba(12, 17, 15, 0.62) 0%,
+    rgba(12, 17, 15, 0.34) 45%,
+    rgba(12, 17, 15, 0.82) 100%
+  );
+  pointer-events: none;
+}
+
+.mat-panel__content {
+  position: relative;
+  z-index: 2;
 }
 
 .mat-panel:hover,

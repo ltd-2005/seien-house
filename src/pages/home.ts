@@ -9,6 +9,7 @@ import {
   MATERIAL_SWATCHES,
   RITUAL_COLLECTIONS,
   escapeHtml,
+  photoUrl,
   renderPlaceholder,
 } from '../data';
 import { mountHeroCanvas } from '../heroCanvas';
@@ -55,10 +56,10 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
 
             <div class="hero-visual-stage" data-reveal="up" data-immediate>
               <a href="${HERO_PHOTOS.main.route}" data-link class="hero-main-card" data-cursor="Explore yard">
-                ${renderPlaceholder(HERO_PHOTOS.main, { showCaption: true })}
+                ${renderPlaceholder(HERO_PHOTOS.main, { showCaption: true, eager: true })}
               </a>
               <a href="${HERO_PHOTOS.inset.route}" data-link class="hero-inset-card" data-cursor="Read pour">
-                ${renderPlaceholder(HERO_PHOTOS.inset, { showCaption: false })}
+                ${renderPlaceholder(HERO_PHOTOS.inset, { showCaption: false, eager: true })}
               </a>
             </div>
           </div>
@@ -334,6 +335,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                   const splitAt = Math.max(1, Math.ceil(words.length / 2));
                   const leftPart = words.slice(0, splitAt).join(' ');
                   const rightPart = words.slice(splitAt).join(' ');
+                  const pillPhoto = photoUrl(c.photo.code);
                   return `
                     <a
                       href="/craft/${c.slug}"
@@ -350,7 +352,13 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                             style="--a:${c.photo.tints[0]};--b:${c.photo.tints[1]};"
                             aria-hidden="true"
                           >
-                            <span class="craft-split-pill__in"></span>
+                            <span class="craft-split-pill__in">
+                              ${
+                                pillPhoto
+                                  ? `<img src="${pillPhoto}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover" />`
+                                  : ''
+                              }
+                            </span>
                           </span>
                           <span>${escapeHtml(rightPart)}</span>
                         </span>
@@ -371,8 +379,20 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
             <div class="wse-stage" id="wse-stage">
               <span class="wse-word" id="wse-word-left">STILL</span>
               <div class="wse-window" id="wse-window" role="img" aria-label="Expanding view from Kawabata cast-iron roaster to remineralized rainwater basin">
-                <div class="wse-layer wse-layer--a" id="wse-layer-a"></div>
-                <div class="wse-layer wse-layer--b" id="wse-layer-b"></div>
+                <div class="wse-layer wse-layer--a" id="wse-layer-a">
+                  ${
+                    photoUrl('WSE-A')
+                      ? `<img src="${photoUrl('WSE-A')}" alt="Cast-iron roaster at Seien Kawabata" loading="lazy" style="width:100%;height:100%;object-fit:cover" />`
+                      : ''
+                  }
+                </div>
+                <div class="wse-layer wse-layer--b" id="wse-layer-b">
+                  ${
+                    photoUrl('WSE-B')
+                      ? `<img src="${photoUrl('WSE-B')}" alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="lazy" style="width:100%;height:100%;object-fit:cover" />`
+                      : ''
+                  }
+                </div>
                 <div class="wse-scrim" id="wse-scrim"></div>
               </div>
               <span class="wse-word wse-word--accent" id="wse-word-right">WATER</span>
@@ -491,8 +511,9 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
             </div>
 
             <div class="material-accordion" id="material-accordion" aria-label="Four signature courtyard materials">
-              ${MATERIAL_SWATCHES.map(
-                (m, idx) => `
+              ${MATERIAL_SWATCHES.map((m, idx) => {
+                const matSrc = photoUrl(m.code);
+                return `
                   <button
                     type="button"
                     class="mat-panel${idx === 0 ? ' is-open' : ''}"
@@ -500,17 +521,23 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                     data-mat-panel
                     aria-expanded="${idx === 0 ? 'true' : 'false'}"
                   >
-                    <div>
-                      <span class="mono-label" style="color:rgba(235,240,237,0.72)">${escapeHtml(m.code)} · ${escapeHtml(m.origin)}</span>
+                    ${
+                      matSrc
+                        ? `<img class="mat-panel__bg" src="${matSrc}" alt="${escapeHtml(m.name)} material texture" loading="lazy" />`
+                        : ''
+                    }
+                    <span class="mat-panel__scrim" aria-hidden="true"></span>
+                    <div class="mat-panel__content">
+                      <span class="mono-label" style="color:rgba(235,240,237,0.78)">${escapeHtml(m.code)} · ${escapeHtml(m.origin)}</span>
                       <h3 class="mat-panel__title" style="margin-top:8px">${escapeHtml(m.name)}</h3>
                     </div>
-                    <div class="mat-panel__detail">
+                    <div class="mat-panel__detail mat-panel__content">
                       <p style="margin:0 0 8px">${escapeHtml(m.detail)}</p>
-                      <span class="mono-label" style="color:rgba(235,240,237,0.68)">Used for: ${escapeHtml(m.use)}</span>
+                      <span class="mono-label" style="color:rgba(235,240,237,0.74)">Used for: ${escapeHtml(m.use)}</span>
                     </div>
                   </button>
-                `
-              ).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
         </section>

@@ -234,6 +234,19 @@ a {
   pointer-events: none;
 }
 
+.ph--photo .ph-in::before {
+  display: none;
+}
+
+.ph-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+}
+
 .ph-glint {
   position: absolute;
   inset: 0;
