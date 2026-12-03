@@ -7,6 +7,7 @@ import {
   HOUSES,
   JOURNAL,
   OPEN_ROLES,
+  PREP_PHOTOS,
   escapeHtml,
   renderPlaceholder,
 } from '../data';
@@ -245,15 +246,17 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
   const nextDrink = DRINKS[(idx + 1) % DRINKS.length];
   const paired = drink.pairingSlug ? DRINKS.find((d) => d.slug === drink.pairingSlug) : undefined;
   const availableHouses = HOUSES.filter((h) => drink.houses.includes(h.slug));
-  const prepCraftMap: Record<string, string> = {
-    Coffee: 'flannel-drip',
-    'Ceremonial Tea': 'stone-milled-koicha',
-    Wagashi: 'seasonal-wagashi',
-    'Dusk Salon': 'courtyard-acoustics',
-    Pantry: 'chaff-ash-clay',
+  const prepPhotoMap: Record<string, string> = {
+    Coffee: 'P-COFFEE-01',
+    'Ceremonial Tea': 'P-TEA-01',
+    Wagashi: 'P-WAGASHI-01',
+    'Dusk Salon': 'P-DUSK-01',
   };
   const prepCompanion =
-    CRAFTS.find((c) => c.slug === prepCraftMap[drink.category])?.photo || availableHouses[0]?.gallery[1] || drink.photo;
+    PREP_PHOTOS[prepPhotoMap[drink.category]] ||
+    CRAFTS.find((c) => c.slug === 'kiln-ceramics')?.photo ||
+    availableHouses[0]?.gallery[1] ||
+    drink.photo;
 
   return {
     title: `${drink.name} | SEIEN Menu Story`,
@@ -439,7 +442,15 @@ export function craftPage(slug: string): PageModule {
   const craft = CRAFTS[idx] || CRAFTS[0];
   const nextCraft = CRAFTS[(idx + 1) % CRAFTS.length];
   const yards = HOUSES.filter((h) => craft.relatedHouses.includes(h.slug));
-  const principleCompanion = yards[0]?.gallery[1] || craft.photo;
+  const craftPrepMap: Record<string, string> = {
+    'flannel-drip': 'P-COFFEE-01',
+    'water-and-roast': 'P-COFFEE-01',
+    'stone-milled-koicha': 'P-TEA-01',
+    'single-cultivar-gyokuro': 'P-TEA-01',
+    'seasonal-wagashi': 'P-WAGASHI-01',
+    'courtyard-acoustics': 'P-DUSK-01',
+  };
+  const principleCompanion = PREP_PHOTOS[craftPrepMap[craft.slug]] || yards[0]?.gallery[1] || craft.photo;
 
   return {
     title: `${craft.name} | SEIEN Craft`,
