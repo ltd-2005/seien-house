@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>SEIEN | Three Courtyard Coffee and Tea Houses in Kurotani Bay</title>
+    <meta
+      name="description"
+      content="SEIEN builds three quiet Japanese courtyard houses for flannel-drip coffee, stone-milled Uji tea, seasonal wagashi, and unhurried conversation across Kurotani Bay."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111614'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23EBF0ED' stroke-width='2.5'/%3E%3Cline x1='32' y1='14' x2='32' y2='50' stroke='%2357A77F' stroke-width='2.5'/%3E%3C/svg%3E"
+    />
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        var saved = localStorage.getItem('seien-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#app">↳ Go to main content</a>
+
+    <!-- Fixed ambient paper-stone grain layer -->
+    <div class="grain-layer" aria-hidden="true"></div>
+
+    <!-- Welcome Noren Courtyard Threshold Screen (once per session) -->
+    <div id="welcome-curtain" class="welcome-curtain" aria-hidden="true">
+      <div class="welcome-curtain__inner">
+        <div class="welcome-curtain__top">
+          <span class="mono-label">Kurotani Bay</span>
+          <span class="mono-label" id="welcome-status">Entering the courtyard</span>
+        </div>
+
+        <div class="welcome-curtain__center">
+          <svg class="welcome-mon" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <rect class="mon-draw" x="14" y="14" width="92" height="92" stroke="currentColor" stroke-width="1.4" pathLength="1" />
+            <circle class="mon-draw" cx="60" cy="60" r="32" stroke="currentColor" stroke-width="1.4" pathLength="1" />
+            <line class="mon-draw mon-accent" x1="60" y1="14" x2="60" y2="106" stroke="currentColor" stroke-width="1.6" pathLength="1" />
+            <line class="mon-draw" x1="28" y1="60" x2="92" y2="60" stroke="currentColor" stroke-width="1.1" pathLength="1" />
+          </svg>
+          <div class="welcome-wordmark" aria-hidden="true">
+            <span>S</span><span>E</span><span>I</span><span>E</span><span>N</span>
+          </div>
+          <p class="welcome-sub">Three quiet yards for fire, water, and leaf</p>
+        </div>
+
+        <div class="welcome-curtain__bottom">
+          <div class="welcome-bar">
+            <div class="welcome-bar__fill" id="welcome-bar-fill"></div>
+          </div>
+          <div class="welcome-counter mono-label" id="welcome-counter">00</div>
+        </div>
+      </div>
+      <div class="welcome-curtain__arch" aria-hidden="true"></div>
+    </div>
+
+    <!-- Animated Panel Curtain for Multi-Page Transitions -->
+    <div id="route-curtain" class="route-curtain" aria-hidden="true">
+      <div class="route-curtain__inner">
+        <span class="mono-label route-curtain__kicker" id="route-curtain-kicker">Seien</span>
+        <div class="route-curtain__title" id="route-curtain-title">Opening</div>
+      </div>
+    </div>
+
+    <!-- Live Region for SPA Route Announcements -->
+    <div id="route-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Custom Fine-Pointer Cursor (Desktop 1024px+ only) -->
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+      <div class="custom-cursor__dot"></div>
+      <div class="custom-cursor__disc">
+        <span class="custom-cursor__label" id="cursor-label">View</span>
+      </div>
+    </div>
+
+    <!-- Single-Line Architectural Header -->
+    <header class="site-header" id="site-header">
+      <div class="site-header__progress" id="scroll-progress" aria-hidden="true"></div>
+      <div class="wrap site-header__inner">
+        <a href="/" data-link class="brand-mark" aria-label="SEIEN Home">
+          <svg class="brand-mark__emblem" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="26" height="26" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="16" cy="16" r="8.5" stroke="currentColor" stroke-width="1.4" />
+            <line x1="16" y1="3" x2="16" y2="29" stroke="var(--accent)" stroke-width="1.6" />
+          </svg>
+          <span class="brand-mark__name">SEIEN</span>
+          <span class="brand-mark__jp" lang="ja">静園</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="/#yards" data-link class="nav-link"><span class="roll-text" data-text="Yards">Yards</span></a>
+          <a href="/index" data-link class="nav-link"><span class="roll-text" data-text="Photo Index">Photo Index</span></a>
+          <a href="/#menu-index" data-link class="nav-link"><span class="roll-text" data-text="Menu">Menu</span></a>
+          <a href="/#craft" data-link class="nav-link"><span class="roll-text" data-text="Craft">Craft</span></a>
+          <a href="/about" data-link class="nav-link"><span class="roll-text" data-text="Story">Story</span></a>
+          <a href="/#enquiry" data-link class="nav-link"><span class="roll-text" data-text="Enquiry">Enquiry</span></a>
+        </nav>
+
+        <div class="header-tools">
+          <button
+            type="button"
+            class="tool-pill"
+            id="btn-search"
+            aria-label="Search houses, drinks, and stories"
+            data-magnetic
+          >
+            Search
+          </button>
+          <button
+            type="button"
+            class="tool-pill"
+            id="btn-theme"
+            aria-label="Toggle light or dark theme"
+            data-magnetic
+          >
+            <span id="theme-label">Dark</span>
+          </button>
+          <button
+            type="button"
+            class="tool-pill tool-pill--solid"
+            id="btn-menu"
+            aria-expanded="false"
+            aria-controls="nav-drawer"
+            data-magnetic
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Application Container -->
+    <main id="app" tabindex="-1"></main>
+
+    <!-- Persistent Architectural Footer (Populous Taxonomy + Self-Fitting Wordmark) -->
+    <footer class="site-footer" id="site-footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <div class="footer-col footer-col--lead">
+            <p class="footer-statement">
+              Three architectural courtyards in Kurotani Bay built for unhurried coffee, ceremonial Uji tea, and quiet conversation.
+            </p>
+            <div class="footer-clock">
+              <span class="mono-label">Kurotani Bay</span>
+              <span class="footer-clock__time mono-label" id="city-clock">12:00</span>
+              <span class="footer-clock__state mono-label" id="city-open-state">All three yards open</span>
+            </div>
+            <div class="footer-actions">
+              <button type="button" class="cta-pill" data-open-reserve data-magnetic>
+                <span class="cta-pill__bg"></span>
+                <span class="cta-pill__text">↳ Reserve a seat</span>
+              </button>
+              <button type="button" class="text-arrow-btn" id="btn-replay-intro">↳ Replay courtyard entry</button>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="footer-col__head">What</h2>
+            <ul>
+              <li><a href="/#city-map" data-link>Explore the map</a></li>
+              <li><a href="/index" data-link>Photo index</a></li>
+              <li><a href="/#menu-index" data-link>Drink and sweet menu</a></li>
+              <li><a href="/#craft" data-link>Disciplines</a></li>
+              <li><a href="/#collections" data-link>Daily rituals</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="footer-col__head">Yards</h2>
+            <ul>
+              <li><a href="/house/kawabata" data-link>Kawabata (07:30-18:00)</a></li>
+              <li><a href="/house/kirigaoka" data-link>Kirigaoka (09:00-19:00)</a></li>
+              <li><a href="/house/tetsudo" data-link>Tetsudo (08:00-23:00)</a></li>
+              <li><a href="/#gatherings" data-link>Gatherings calendar</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="footer-col__head">Who</h2>
+            <ul>
+              <li><a href="/about" data-link>Founders and history</a></li>
+              <li><a href="/about#artisans" data-link>Artisans</a></li>
+              <li><a href="/about#stewardship" data-link>Water and soil</a></li>
+              <li><a href="/about#careers" data-link>Careers</a></li>
+              <li><a href="/#enquiry" data-link>Start an enquiry</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="footer-col__head">Contact</h2>
+            <ul>
+              <li><a href="mailto:hello@seien-kurotani.jp">hello@seien-kurotani.jp</a></li>
+              <li><a href="mailto:yards@seien-kurotani.jp">yards@seien-kurotani.jp</a></li>
+              <li><a href="tel:+81784126309">+81 78-412-6309</a></li>
+              <li>142 Canal Quay, Kurotani Bay</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-wordmark-wrap" id="footer-wordmark-wrap" aria-hidden="true">
+          <div class="footer-wordmark" id="footer-wordmark">
+            <span class="fw-char">S</span><span class="fw-char">E</span><span class="fw-char">I</span><span class="fw-char">E</span><span class="fw-char">N</span>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="footer-copy">Copyright 2026 SEIEN House Kurotani Bay. Fictional architectural hospitality concept.</p>
+          <div class="footer-legal">
+            <a href="/about#stewardship" data-link>Water log</a>
+            <a href="/#menu-index" data-link>Allergens</a>
+            <a href="/#enquiry" data-link>Private yards</a>
+            <button type="button" class="text-arrow-btn" id="btn-back-top">↳ Back to top</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Full-Screen Categorized Navigation Drawer (Populous Style) -->
+    <div id="nav-drawer" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
+      <div class="drawer-scrim" data-close-overlay="nav-drawer"></div>
+      <div class="drawer-sheet drawer-sheet--full">
+        <div class="wrap drawer-full__inner">
+          <div class="drawer-head">
+            <span class="mono-label">SEIEN Kurotani Bay</span>
+            <button type="button" class="tool-pill" data-close-overlay="nav-drawer">↳ Close</button>
+          </div>
+          <div class="drawer-nav-grid">
+            <div class="drawer-nav-col">
+              <h3 class="mono-label">Three Yards</h3>
+              <a href="/house/kawabata" data-link class="drawer-big-link">Kawabata<span>Canal Quarter, 2019</span></a>
+              <a href="/house/kirigaoka" data-link class="drawer-big-link">Kirigaoka<span>North Ridge, 2022</span></a>
+              <a href="/house/tetsudo" data-link class="drawer-big-link">Tetsudo<span>Foundry Arcade, 2025</span></a>
+            </div>
+            <div class="drawer-nav-col">
+              <h3 class="mono-label">Explore</h3>
+              <a href="/" data-link class="drawer-mid-link">Home</a>
+              <a href="/index" data-link class="drawer-mid-link">Photo Index and Catalog</a>
+              <a href="/#city-map" data-link class="drawer-mid-link">Kurotani Bay Map</a>
+              <a href="/#menu-index" data-link class="drawer-mid-link">Menu and Pantry</a>
+              <a href="/#collections" data-link class="drawer-mid-link">Daily Rituals</a>
+            </div>
+            <div class="drawer-nav-col">
+              <h3 class="mono-label">Craft and Story</h3>
+              <a href="/about" data-link class="drawer-mid-link">Founders and Backstory</a>
+              <a href="/craft/flannel-drip" data-link class="drawer-mid-link">Flannel-Drip Coffee</a>
+              <a href="/craft/stone-milled-koicha" data-link class="drawer-mid-link">Stone-Milled Koicha</a>
+              <a href="/craft/water-and-roast" data-link class="drawer-mid-link">Roastery and Water Lab</a>
+              <a href="/#journal" data-link class="drawer-mid-link">Journal and Gatherings</a>
+            </div>
+            <div class="drawer-nav-col">
+              <h3 class="mono-label">Visit</h3>
+              <p class="drawer-note">
+                Walk-ins are always welcome at our stone bars. Reserve tatami tea seating or evening vinyl booths up to 14 days ahead.
+              </p>
+              <button type="button" class="cta-pill" data-open-reserve>
+                <span class="cta-pill__bg"></span>
+                <span class="cta-pill__text">↳ Reserve a seat</span>
+              </button>
+              <div class="drawer-contact">
+                <span>hello@seien-kurotani.jp</span>
+                <span>+81 78-412-6309</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Search Overlay -->
+    <div id="search-modal" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Search SEIEN" hidden>
+      <div class="drawer-scrim" data-close-overlay="search-modal"></div>
+      <div class="drawer-sheet drawer-sheet--panel">
+        <div class="drawer-head">
+          <span class="mono-label">Search yards, drinks, craft, and stories</span>
+          <button type="button" class="tool-pill" data-close-overlay="search-modal">↳ Close</button>
+        </div>
+        <div class="search-field-wrap">
+          <label for="global-search-input" class="field-label">Search keyword</label>
+          <input
+            id="global-search-input"
+            type="search"
+            class="field-input"
+            placeholder="Try matcha, Kawabata, flannel, vinyl, wagashi"
+            autocomplete="off"
+          />
+        </div>
+        <div id="search-results-list" class="search-results-list" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- Seat and Tasting Reservation Drawer -->
+    <div id="reserve-drawer" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Reserve a courtyard seat" hidden>
+      <div class="drawer-scrim" data-close-overlay="reserve-drawer"></div>
+      <div class="drawer-sheet drawer-sheet--side">
+        <div class="drawer-head">
+          <span class="mono-label">Courtyard Seating</span>
+          <button type="button" class="tool-pill" data-close-overlay="reserve-drawer">↳ Close</button>
+        </div>
+        <h2 class="drawer-title">Reserve a seat or tasting</h2>
+        <p class="drawer-note">
+          Select one of our three Kurotani Bay yards. Requests are held for 15 minutes past your chosen time.
+        </p>
+        <form id="reserve-form" class="stacked-form" novalidate>
+          <div class="form-row">
+            <label for="res-yard" class="field-label">Courtyard house</label>
+            <select id="res-yard" name="yard" class="field-input" required>
+              <option value="Kawabata (Canal Quarter)">Kawabata - Roastery &amp; Cedar Yard</option>
+              <option value="Kirigaoka (North Ridge)">Kirigaoka - Tea Pavilion &amp; Moss Cloister</option>
+              <option value="Tetsudo (Foundry Arcade)">Tetsudo - Kissaten &amp; Dusk Listening Yard</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="res-date" class="field-label">Date</label>
+              <input id="res-date" name="date" type="date" class="field-input" required />
+              <span class="field-error" id="err-res-date"></span>
+            </div>
+            <div class="form-row">
+              <label for="res-guests" class="field-label">Guests</label>
+              <select id="res-guests" name="guests" class="field-input">
+                <option value="1">1 guest (quiet counter)</option>
+                <option value="2" selected>2 guests</option>
+                <option value="3">3 guests</option>
+                <option value="4">4 guests (courtyard table)</option>
+                <option value="6">6 guests (tatami alcove)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="res-experience" class="field-label">Experience</label>
+            <select id="res-experience" name="experience" class="field-input">
+              <option value="Courtyard Table (90 min)">Courtyard table (90 min)</option>
+              <option value="Koicha and Wagashi Flight (75 min)">Koicha and wagashi flight (75 min)</option>
+              <option value="Flannel-Drip Counter Tasting (60 min)">Flannel-drip counter tasting (60 min)</option>
+              <option value="Dusk Vinyl Listening Booth (120 min)">Dusk vinyl listening booth (120 min)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="res-name" class="field-label">Full name</label>
+            <input id="res-name" name="name" type="text" class="field-input" autocomplete="name" required />
+            <span class="field-error" id="err-res-name"></span>
+          </div>
+          <div class="form-row">
+            <label for="res-email" class="field-label">Email address</label>
+            <input id="res-email" name="email" type="email" class="field-input" autocomplete="email" required />
+            <span class="field-error" id="err-res-email"></span>
+          </div>
+          <div class="form-feedback" id="reserve-feedback" role="status" aria-live="polite"></div>
+          <button type="submit" class="cta-pill cta-pill--full" data-magnetic>
+            <span class="cta-pill__bg"></span>
+            <span class="cta-pill__text">↳ Confirm seat request</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Explore in Pictures Lightbox Modal (Populous Showcase Feature) -->
+    <div id="lightbox-modal" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Courtyard photo gallery" hidden>
+      <div class="drawer-scrim" data-close-overlay="lightbox-modal"></div>
+      <div class="drawer-sheet drawer-sheet--panel drawer-sheet--wide">
+        <div class="drawer-head">
+          <span class="mono-label" id="lightbox-title">Explore in pictures</span>
+          <div class="lightbox-nav-tools">
+            <span class="mono-label" id="lightbox-count">1 of 4</span>
+            <button type="button" class="tool-pill" id="lightbox-prev" aria-label="Previous plate">← Prev</button>
+            <button type="button" class="tool-pill" id="lightbox-next" aria-label="Next plate">Next →</button>
+            <button type="button" class="tool-pill" data-close-overlay="lightbox-modal">↳ Close</button>
+          </div>
+        </div>
+        <div id="lightbox-stage" class="lightbox-stage"></div>
+        <div id="lightbox-thumbs" class="lightbox-thumbs"></div>
+      </div>
+    </div>
+
+    <!-- Sixty-Second Film Storyboard Modal -->
+    <div id="film-modal" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="SEIEN sixty-second courtyard film" hidden>
+      <div class="drawer-scrim" data-close-overlay="film-modal"></div>
+      <div class="drawer-sheet drawer-sheet--panel drawer-sheet--wide">
+        <div class="drawer-head">
+          <span class="mono-label">Sixty-Second Courtyard Film Study</span>
+          <button type="button" class="tool-pill" data-close-overlay="film-modal">↳ Close</button>
+        </div>
+        <div id="film-stage" class="film-stage"></div>
+      </div>
+    </div>
+
+    <!-- Shared-Element Morphing Dialog (annnimate.com morphing-dialog pattern) -->
+    <div id="morph-overlay" class="morph-overlay" role="dialog" aria-modal="true" aria-label="Object detail dialog" hidden>
+      <div class="morph-scrim"></div>
+      <div class="morph-photo-ghost" aria-hidden="true"></div>
+      <div class="morph-shell"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
