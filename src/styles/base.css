@@ -59,9 +59,17 @@ a {
   text-decoration: none;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+:focus,
+:focus-visible,
+svg *:focus,
+svg *:focus-visible {
+  outline: none;
+}
+
+a,
+button,
+[tabindex] {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .sr-only {
@@ -213,13 +221,12 @@ a {
 
 .ph-in {
   position: absolute;
-  inset: -9%;
+  inset: 0;
   background:
     radial-gradient(115% 85% at 72% 100%, var(--b, #1b2420) 0%, transparent 72%),
     linear-gradient(168deg, var(--a, #3d4b45) 0%, color-mix(in srgb, var(--a, #3d4b45) 56%, var(--b, #1b2420)) 58%, var(--b, #1b2420) 100%);
-  transform: scale(1.06);
-  transition: transform 0.9s var(--ease-settle);
-  will-change: transform;
+  transform: scale(1);
+  transition: transform 0.85s var(--ease-settle);
 }
 
 /* Subtle architectural daylight mullions inside the placeholder */
@@ -259,7 +266,7 @@ a {
   opacity: 0;
   background: radial-gradient(
     340px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.16),
     transparent 65%
   );
   transition: opacity 0.35s var(--ease-quiet);
@@ -270,9 +277,8 @@ a {
   opacity: 1;
 }
 
-.ph:hover .ph-in,
 .card-tilt:hover .ph-in {
-  transform: scale(1.01);
+  transform: scale(1.03);
 }
 
 .ph-cap {
@@ -1108,8 +1114,6 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center 48%;
-  filter: brightness(0.94) contrast(1.04);
-  transform: scale(1.02);
 }
 
 /* Multi-stop nocturnal scrim: smooth dark veil behind top columns and bottom

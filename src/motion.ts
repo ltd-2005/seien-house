@@ -335,29 +335,75 @@ export function bindPointerInteractions(root: ParentNode): () => void {
     cleanups.push(() => plate.removeEventListener('pointermove', onMove));
   });
 
-  // 3D micro-tilt on showcase cards
+  // 3D micro-tilt on showcase cards (clears transform on rest for crisp subpixel rendering)
   root.querySelectorAll<HTMLElement>('.card-tilt').forEach((card) => {
     const onMove = (e: PointerEvent) => {
       const r = card.getBoundingClientRect();
       const dx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
       const dy = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
       gsap.to(card, {
-        rotateY: dx * 5.5,
-        rotateX: -dy * 4.5,
-        transformPerspective: 900,
-        duration: 0.4,
+        rotateY: dx * 5.2,
+        rotateX: -dy * 4.2,
+        transformPerspective: 920,
+        duration: 0.38,
         ease: 'power2.out',
         overwrite: 'auto',
       });
     };
     const onLeave = () => {
-      gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.65, ease: 'expo.out', overwrite: 'auto' });
+      gsap.to(card, {
+        rotateY: 0,
+        rotateX: 0,
+        duration: 0.65,
+        ease: 'expo.out',
+        overwrite: 'auto',
+        clearProps: 'transform',
+      });
     };
     card.addEventListener('pointermove', onMove, { passive: true });
     card.addEventListener('pointerleave', onLeave);
     cleanups.push(() => {
       card.removeEventListener('pointermove', onMove);
       card.removeEventListener('pointerleave', onLeave);
+    });
+  });
+
+  // Mouse-reactive botanical spotlight + gentle 3D lift on editorial fact tiles, cards & yard links
+  root.querySelectorAll<HTMLElement>('.fact-tile, .gathering-card, .yard-mini-card').forEach((tile) => {
+    const onMove = (e: PointerEvent) => {
+      const r = tile.getBoundingClientRect();
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      tile.style.setProperty('--mx', `${px.toFixed(0)}px`);
+      tile.style.setProperty('--my', `${py.toFixed(0)}px`);
+      const dx = px / Math.max(1, r.width) - 0.5;
+      const dy = py / Math.max(1, r.height) - 0.5;
+      gsap.to(tile, {
+        rotateY: dx * 4.4,
+        rotateX: -dy * 3.8,
+        y: -4,
+        transformPerspective: 960,
+        duration: 0.34,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    };
+    const onLeave = () => {
+      gsap.to(tile, {
+        rotateY: 0,
+        rotateX: 0,
+        y: 0,
+        duration: 0.6,
+        ease: 'expo.out',
+        overwrite: 'auto',
+        clearProps: 'transform',
+      });
+    };
+    tile.addEventListener('pointermove', onMove, { passive: true });
+    tile.addEventListener('pointerleave', onLeave);
+    cleanups.push(() => {
+      tile.removeEventListener('pointermove', onMove);
+      tile.removeEventListener('pointerleave', onLeave);
     });
   });
 
@@ -417,7 +463,7 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
       });
     });
 
-    // 3. Clip-path architectural photo reveals + inner image settle
+    // 3. Clip-path architectural photo reveals + crisp 1:1 inner image settle
     gsap.utils.toArray<HTMLElement>('[data-reveal="clip-up"]').forEach((el) => {
       const inner = el.querySelector<HTMLElement>('.ph-in');
       const tl = gsap.timeline({
@@ -429,11 +475,16 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
       });
       tl.fromTo(
         el,
-        { clipPath: 'inset(14% 0% 0% 0%)', opacity: 0.25 },
-        { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.08, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }
+        { clipPath: 'inset(12% 0% 0% 0%)', opacity: 0.25 },
+        { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.05, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }
       );
       if (inner) {
-        tl.fromTo(inner, { scale: 1.2 }, { scale: 1.06, duration: 1.35, ease: 'expo.out' }, 0);
+        tl.fromTo(
+          inner,
+          { scale: 1.08 },
+          { scale: 1, duration: 1.2, ease: 'expo.out', clearProps: 'transform' },
+          0
+        );
       }
     });
 
@@ -559,8 +610,8 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
       const mm = gsap.matchMedia();
       mm.add('(min-width: 768px)', () => {
         gsap.set(wseCaption, { opacity: 0, y: 28 });
-        gsap.set(wseLayerA, { scale: 1.24 });
-        gsap.set(wseLayerB, { scale: 1.22, opacity: 0 });
+        gsap.set(wseLayerA, { scale: 1.08 });
+        gsap.set(wseLayerB, { scale: 1.06, opacity: 0 });
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -586,7 +637,7 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
         )
           .to(wseLeft, { xPercent: -140, opacity: 0.08, duration: 0.85, ease: 'power2.in' }, 0)
           .to(wseRight, { xPercent: 140, opacity: 0.08, duration: 0.85, ease: 'power2.in' }, 0)
-          .to(wseLayerA, { scale: 1.02, duration: 1, ease: 'none' }, 0)
+          .to(wseLayerA, { scale: 1.0, duration: 1, ease: 'none' }, 0)
           .to(wseLayerB, { opacity: 1, scale: 1.0, duration: 0.65, ease: 'power1.inOut' }, 0.55)
           .to(wseScrim, { opacity: 0.82, duration: 0.5 }, 0.6)
           .to(wseCaption, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 0.72);
@@ -668,6 +719,7 @@ export function initFooterWordmark(): void {
       duration: 0.9,
       stagger: 0.045,
       ease: 'expo.out',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: wrap,
         start: 'top 92%',

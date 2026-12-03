@@ -154,17 +154,27 @@ export function housePage(
 
       <section class="band band--bordered band--surface" id="ch-figures">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Architectural dossier</span>
             <h2 class="t-h2">Facts and figures</h2>
+            <p class="t-body">
+              Measured specifications for ${escapeHtml(house.name)} across floor area, acoustics, seating, and primary equipment.
+            </p>
+            <div class="narrative-plate card-tilt">
+              ${renderPlaceholder(house.gallery[3] || house.heroPhoto, { showCaption: true })}
+            </div>
           </div>
           <div class="facts-cards-grid" data-stagger-group>
             ${house.facts
               .map(
-                (f) => `
+                (f, fIdx) => `
                   <div class="fact-tile" data-stagger-item>
-                    <span class="mono-label">${escapeHtml(f.label)}</span>
+                    <div class="fact-tile__head">
+                      <span class="mono-label">${escapeHtml(f.label)}</span>
+                      <span class="fact-tile__num">0${fIdx + 1}</span>
+                    </div>
                     <div class="fact-tile__val">${escapeHtml(f.value)}</div>
-                    <p class="t-body" style="font-size:0.86rem">${escapeHtml(f.note)}</p>
+                    <p class="t-body" style="font-size:0.88rem">${escapeHtml(f.note)}</p>
                   </div>
                 `
               )
@@ -175,19 +185,29 @@ export function housePage(
 
       <section class="band band--bordered" id="ch-practical">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Arriving on foot</span>
             <h2 class="t-h2">Practical info</h2>
+            <p class="t-body">
+              Walk-ins are always welcome at our stone counters. Reserve ahead for tatami tea flights or evening vinyl booths.
+            </p>
           </div>
-          <div class="facts-cards-grid">
-            <div class="fact-tile">
-              <span class="mono-label">Address</span>
-              <strong>${escapeHtml(house.address)}</strong>
-              <span class="t-body" style="font-size:0.86rem">${escapeHtml(house.transit)}</span>
+          <div class="facts-cards-grid" data-stagger-group>
+            <div class="fact-tile" data-stagger-item>
+              <div class="fact-tile__head">
+                <span class="mono-label">Address & transit</span>
+                <span class="fact-tile__num">01</span>
+              </div>
+              <h3 class="fact-tile__title">${escapeHtml(house.address)}</h3>
+              <p class="t-body" style="font-size:0.88rem">${escapeHtml(house.transit)}</p>
             </div>
-            <div class="fact-tile">
-              <span class="mono-label">Hours and telephone</span>
-              <strong>${escapeHtml(house.hours)}</strong>
-              <span class="t-body" style="font-size:0.86rem">${escapeHtml(house.phone)}</span>
+            <div class="fact-tile" data-stagger-item>
+              <div class="fact-tile__head">
+                <span class="mono-label">Hours & telephone</span>
+                <span class="fact-tile__num">02</span>
+              </div>
+              <h3 class="fact-tile__title">${escapeHtml(house.hours)}</h3>
+              <p class="t-body" style="font-size:0.88rem">${escapeHtml(house.phone)}</p>
             </div>
           </div>
         </div>
@@ -225,6 +245,15 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
   const nextDrink = DRINKS[(idx + 1) % DRINKS.length];
   const paired = drink.pairingSlug ? DRINKS.find((d) => d.slug === drink.pairingSlug) : undefined;
   const availableHouses = HOUSES.filter((h) => drink.houses.includes(h.slug));
+  const prepCraftMap: Record<string, string> = {
+    Coffee: 'flannel-drip',
+    'Ceremonial Tea': 'stone-milled-koicha',
+    Wagashi: 'seasonal-wagashi',
+    'Dusk Salon': 'courtyard-acoustics',
+    Pantry: 'chaff-ash-clay',
+  };
+  const prepCompanion =
+    CRAFTS.find((c) => c.slug === prepCraftMap[drink.category])?.photo || availableHouses[0]?.gallery[1] || drink.photo;
 
   return {
     title: `${drink.name} | SEIEN Menu Story`,
@@ -257,15 +286,15 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
               <div class="facts-cards-grid">
                 <div class="fact-tile">
                   <span class="mono-label">Method</span>
-                  <strong>${escapeHtml(drink.method)}</strong>
+                  <strong class="fact-tile__title">${escapeHtml(drink.method)}</strong>
                 </div>
                 <div class="fact-tile">
                   <span class="mono-label">Temperature</span>
-                  <strong>${escapeHtml(drink.temp)}</strong>
+                  <strong class="fact-tile__title">${escapeHtml(drink.temp)}</strong>
                 </div>
                 <div class="fact-tile" style="grid-column:1/-1">
                   <span class="mono-label">Vessel and serving</span>
-                  <strong>${escapeHtml(drink.serving)}</strong>
+                  <strong class="fact-tile__title">${escapeHtml(drink.serving)}</strong>
                 </div>
               </div>
 
@@ -286,7 +315,8 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
 
       <section class="band band--bordered band--surface">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Origin & harvest</span>
             <h2 class="t-h2">Harvest and craft story</h2>
           </div>
           <div style="display:flex;flex-direction:column;gap:18px">
@@ -297,15 +327,24 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
 
       <section class="band band--bordered">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Step-by-step ritual · ${escapeHtml(drink.temp)}</span>
             <h2 class="t-h2">How we prepare it</h2>
+            <p class="t-body">${escapeHtml(drink.method)} — served in ${escapeHtml(drink.serving.toLowerCase())}.</p>
+            <div class="narrative-plate card-tilt">
+              ${renderPlaceholder(prepCompanion, { showCaption: true })}
+            </div>
           </div>
-          <div class="facts-cards-grid" data-stagger-group>
+          <div class="facts-cards-grid${drink.preparation.length === 3 ? ' facts-cards-grid--bento-3' : ''}" data-stagger-group>
             ${drink.preparation
               .map(
-                (step) => `
+                (step, sIdx) => `
                   <div class="fact-tile" data-stagger-item>
-                    <span class="mono-label">${escapeHtml(step.step)}</span>
+                    <div class="fact-tile__head">
+                      <span class="mono-label">Stage 0${sIdx + 1}</span>
+                      <span class="fact-tile__num">0${sIdx + 1}</span>
+                    </div>
+                    <h3 class="fact-tile__title">${escapeHtml(step.step)}</h3>
                     <p class="t-body" style="font-size:0.92rem">${escapeHtml(step.detail)}</p>
                   </div>
                 `
@@ -317,18 +356,26 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
 
       <section class="band band--bordered band--surface">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Across Kurotani Bay</span>
             <h2 class="t-h2">Where to drink it</h2>
+            <p class="t-body">
+              Prepared to order at ${availableHouses.map((h) => h.name.replace('Seien ', '')).join(' and ')}.
+            </p>
           </div>
-          <div style="display:flex;flex-direction:column;gap:16px">
-            <div class="facts-cards-grid">
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div class="facts-cards-grid${availableHouses.length === 1 ? ' facts-cards-grid--1' : ''}" data-stagger-group>
               ${availableHouses
                 .map(
                   (h) => `
-                    <a href="/house/${h.slug}" data-link class="fact-tile" data-cursor="Explore yard">
-                      <span class="mono-label">${escapeHtml(h.district)}</span>
-                      <strong style="font-size:1.15rem">${escapeHtml(h.name)}</strong>
-                      <span class="t-body" style="font-size:0.86rem">${escapeHtml(h.hours)}</span>
+                    <a href="/house/${h.slug}" data-link class="yard-mini-card" data-stagger-item data-cursor="Explore yard">
+                      ${renderPlaceholder(h.heroPhoto, { showCaption: false })}
+                      <div class="yard-mini-card__body">
+                        <span class="mono-label">${escapeHtml(h.district)}</span>
+                        <strong class="fact-tile__title">${escapeHtml(h.name)}</strong>
+                        <span class="t-body" style="font-size:0.84rem">${escapeHtml(h.hours)}</span>
+                        <span class="yard-mini-card__cta">↳ Enter courtyard</span>
+                      </div>
                     </a>
                   `
                 )
@@ -337,7 +384,7 @@ export function drinkPage(slug: string, openReserve: (yard?: string, exp?: strin
             ${
               paired
                 ? `
-                  <div style="margin-top:12px">
+                  <div style="margin-top:8px">
                     <span class="mono-label" style="display:block;margin-bottom:10px">Suggested counter pairing</span>
                     <a href="/drink/${paired.slug}" data-link class="menu-index-card" data-cursor="Read pairing">
                       ${renderPlaceholder(paired.photo, { showCaption: false })}
@@ -392,6 +439,7 @@ export function craftPage(slug: string): PageModule {
   const craft = CRAFTS[idx] || CRAFTS[0];
   const nextCraft = CRAFTS[(idx + 1) % CRAFTS.length];
   const yards = HOUSES.filter((h) => craft.relatedHouses.includes(h.slug));
+  const principleCompanion = yards[0]?.gallery[1] || craft.photo;
 
   return {
     title: `${craft.name} | SEIEN Craft`,
@@ -426,7 +474,8 @@ export function craftPage(slug: string): PageModule {
 
       <section class="band band--bordered band--surface">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Discipline field notes</span>
             <h2 class="t-h2">Notes from the yard</h2>
           </div>
           <div style="display:flex;flex-direction:column;gap:18px">
@@ -437,15 +486,24 @@ export function craftPage(slug: string): PageModule {
 
       <section class="band band--bordered">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Workshop standards · ${escapeHtml(craft.lead)}</span>
             <h2 class="t-h2">Working principles</h2>
+            <p class="t-body">${escapeHtml(craft.vessels)}.</p>
+            <div class="narrative-plate card-tilt">
+              ${renderPlaceholder(principleCompanion, { showCaption: true })}
+            </div>
           </div>
-          <div class="facts-cards-grid" data-stagger-group>
+          <div class="facts-cards-grid${craft.principles.length === 3 ? ' facts-cards-grid--bento-3' : ''}" data-stagger-group>
             ${craft.principles
               .map(
-                (p) => `
+                (p, pIdx) => `
                   <div class="fact-tile" data-stagger-item>
-                    <span class="mono-label">${escapeHtml(p.title)}</span>
+                    <div class="fact-tile__head">
+                      <span class="mono-label">Principle 0${pIdx + 1}</span>
+                      <span class="fact-tile__num">0${pIdx + 1}</span>
+                    </div>
+                    <h3 class="fact-tile__title">${escapeHtml(p.title)}</h3>
                     <p class="t-body" style="font-size:0.92rem">${escapeHtml(p.detail)}</p>
                   </div>
                 `
@@ -457,17 +515,23 @@ export function craftPage(slug: string): PageModule {
 
       <section class="band band--bordered band--surface">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Courtyard locations</span>
             <h2 class="t-h2">Practiced at</h2>
+            <p class="t-body">Visit the houses where this discipline is calibrated daily.</p>
           </div>
-          <div class="facts-cards-grid">
+          <div class="facts-cards-grid${yards.length === 1 ? ' facts-cards-grid--1' : ''}" data-stagger-group>
             ${yards
               .map(
                 (h) => `
-                  <a href="/house/${h.slug}" data-link class="fact-tile" data-cursor="Explore yard">
-                    <span class="mono-label">${escapeHtml(h.district)}</span>
-                    <strong>${escapeHtml(h.name)}</strong>
-                    <span class="t-body" style="font-size:0.86rem">${escapeHtml(h.role)}</span>
+                  <a href="/house/${h.slug}" data-link class="yard-mini-card" data-stagger-item data-cursor="Explore yard">
+                    ${renderPlaceholder(h.heroPhoto, { showCaption: false })}
+                    <div class="yard-mini-card__body">
+                      <span class="mono-label">${escapeHtml(h.district)}</span>
+                      <strong class="fact-tile__title">${escapeHtml(h.name)}</strong>
+                      <span class="t-body" style="font-size:0.84rem">${escapeHtml(h.role)}</span>
+                      <span class="yard-mini-card__cta">↳ Explore yard</span>
+                    </div>
                   </a>
                 `
               )
@@ -738,32 +802,48 @@ export function aboutPage(): PageModule {
 
       <section class="band band--bordered" id="stewardship">
         <div class="wrap narrative-split">
-          <div>
+          <div class="narrative-lead-col">
+            <span class="eyebrow">Environmental stewardship</span>
             <h2 class="t-h1">Water, soil, and zero single-use cups</h2>
-            <p class="t-lead" style="margin-top:16px">
+            <p class="t-lead">
               Quiet spaces carry a quiet duty to the growers, rivers, and kilns that feed them.
             </p>
+            <div class="narrative-plate card-tilt">
+              ${renderPlaceholder(JOURNAL[2].photo, { showCaption: true })}
+            </div>
           </div>
           <div class="facts-cards-grid" data-stagger-group>
             <div class="fact-tile" data-stagger-item>
-              <span class="mono-label">Ceramic borrow ring</span>
+              <div class="fact-tile__head">
+                <span class="mono-label">Ceramic borrow ring</span>
+                <span class="fact-tile__num">01</span>
+              </div>
               <div class="fact-tile__val">0 paper cups</div>
-              <p class="t-body" style="font-size:0.86rem">Returnable stoneware tumblers drop off at any of our three Kurotani Bay yards.</p>
+              <p class="t-body" style="font-size:0.88rem">Returnable stoneware tumblers drop off at any of our three Kurotani Bay yards.</p>
             </div>
             <div class="fact-tile" data-stagger-item>
-              <span class="mono-label">Direct farm lots</span>
+              <div class="fact-tile__head">
+                <span class="mono-label">Direct farm lots</span>
+                <span class="fact-tile__num">02</span>
+              </div>
               <div class="fact-tile__val">100% traced</div>
-              <p class="t-body" style="font-size:0.86rem">Multi-year harvest contracts with four Japanese tea estates and six highland coffee growers.</p>
+              <p class="t-body" style="font-size:0.88rem">Multi-year harvest contracts with four Japanese tea estates and six highland coffee growers.</p>
             </div>
             <div class="fact-tile" data-stagger-item>
-              <span class="mono-label">Chaff and spent leaf</span>
+              <div class="fact-tile__head">
+                <span class="mono-label">Chaff and spent leaf</span>
+                <span class="fact-tile__num">03</span>
+              </div>
               <div class="fact-tile__val">400 kg / yr</div>
-              <p class="t-body" style="font-size:0.86rem">Roastery chaff becomes Mashiko glaze; tea leaf composts our Kirigaoka moss beds.</p>
+              <p class="t-body" style="font-size:0.88rem">Roastery chaff becomes Mashiko glaze; tea leaf composts our Kirigaoka moss beds.</p>
             </div>
             <div class="fact-tile" data-stagger-item>
-              <span class="mono-label">Kintsugi repair</span>
+              <div class="fact-tile__head">
+                <span class="mono-label">Kintsugi repair</span>
+                <span class="fact-tile__num">04</span>
+              </div>
               <div class="fact-tile__val">Every vessel</div>
-              <p class="t-body" style="font-size:0.86rem">Chipped courtyard cups are mended with natural urushi lacquer rather than discarded.</p>
+              <p class="t-body" style="font-size:0.88rem">Chipped courtyard cups are mended with natural urushi lacquer rather than discarded.</p>
             </div>
           </div>
         </div>
