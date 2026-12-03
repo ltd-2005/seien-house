@@ -18,7 +18,7 @@ import type { PageModule } from '../router';
 
 export function homePage(openReserve: (yard?: string, experience?: string) => void, openFilm: () => void): PageModule {
   return {
-    title: 'SEIEN | Three Courtyard Coffee and Tea Houses in Kurotani Bay',
+    title: 'SEIEN | Courtyard Teahouse',
     description:
       'SEIEN builds three quiet Japanese courtyard houses for flannel-drip coffee, stone-milled Uji tea, seasonal wagashi, and unhurried conversation across Kurotani Bay.',
     label: 'Seien Home',
