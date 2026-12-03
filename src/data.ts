@@ -1392,6 +1392,8 @@ export const READY_PHOTOS: Record<string, string> = {
   A04: 'photos/A04.webp',
   A05: 'photos/A05.webp',
   A06: 'photos/A06.webp',
+  'MAP-LIGHT': 'photos/MAP-LIGHT.webp',
+  'MAP-DARK': 'photos/MAP-DARK.webp',
 };
 
 export function photoUrl(code: string): string | null {

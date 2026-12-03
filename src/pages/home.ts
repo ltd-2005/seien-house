@@ -100,54 +100,51 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 </div>
 
                 <div class="map-svg-box">
-                  <svg class="city-svg" viewBox="0 0 820 420" role="img" aria-label="Architectural map of Kurotani Bay showing Kawabata, Kirigaoka, and Tetsudo courtyards">
-                    <!-- Subtle topographic contour lines for North Ridge -->
-                    <path class="draw-path" data-draw-svg d="M 280 28 C 380 42, 520 35, 650 75" stroke="var(--line)" stroke-width="1" />
-                    <path class="draw-path" data-draw-svg d="M 230 85 C 370 98, 535 90, 710 140" stroke="var(--line)" stroke-width="1" />
-                    <path class="draw-path" data-draw-svg d="M 190 155 C 340 160, 525 162, 760 205" stroke="var(--line)" stroke-width="1" />
+                  ${
+                    photoUrl('MAP-LIGHT')
+                      ? `<img class="map-base-img map-base-img--light" src="${photoUrl('MAP-LIGHT')}" alt="" aria-hidden="true" decoding="async" />`
+                      : ''
+                  }
+                  ${
+                    photoUrl('MAP-DARK')
+                      ? `<img class="map-base-img map-base-img--dark" src="${photoUrl('MAP-DARK')}" alt="" aria-hidden="true" decoding="async" />`
+                      : ''
+                  }
+                  <svg class="city-svg" viewBox="0 0 820 420" role="img" aria-label="Google Maps-style architectural map of Kurotani Bay showing Kawabata, Kirigaoka, and Tetsudo courtyards">
+                    <defs>
+                      <filter id="pin-shadow" x="-40%" y="-40%" width="180%" height="180%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0b110e" flood-opacity="0.28" />
+                      </filter>
+                    </defs>
 
-                    <!-- Kurotani Canal waterway -->
+                    <!-- Walking triangle connecting the three yards (halo + accent dash) -->
                     <path
-                      class="draw-path"
+                      class="draw-path map-route-halo"
                       data-draw-svg
-                      d="M 18 355 C 140 342, 240 335, 360 358 C 480 382, 620 374, 804 342"
-                      stroke="var(--accent)"
-                      stroke-opacity="0.32"
-                      stroke-width="14"
+                      d="M 210 295 L 470 128 L 645 268 Z"
+                      stroke-width="4.4"
                     />
-                    <text x="64" y="388" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10" letter-spacing="1.2">KUROTANI CANAL</text>
-
-                    <!-- Coastal Rail Viaduct line -->
                     <path
-                      class="draw-path"
-                      data-draw-svg
-                      d="M 480 385 L 645 268 L 795 152"
-                      stroke="var(--line-strong)"
-                      stroke-opacity="0.28"
-                      stroke-width="2"
-                      stroke-dasharray="5 5"
-                    />
-                    <text x="688" y="206" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10" letter-spacing="1.1">FOUNDRY RAIL</text>
-
-                    <!-- Walking triangle connecting the three yards -->
-                    <path
-                      class="draw-path"
+                      class="draw-path map-route-line"
                       data-draw-svg
                       d="M 210 295 L 470 128 L 645 268 Z"
                       stroke="var(--accent)"
-                      stroke-width="1.6"
-                      stroke-dasharray="4 6"
+                      stroke-width="2"
                     />
 
-                    <!-- Walk time labels -->
-                    <text x="315" y="198" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">14 min walk</text>
-                    <text x="572" y="188" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">16 min walk</text>
-                    <text x="412" y="302" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">11 min walk</text>
-
-                    <!-- District Labels -->
-                    <text x="150" y="332" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">CANAL QUARTER</text>
-                    <text x="415" y="88" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">NORTH RIDGE (64M)</text>
-                    <text x="600" y="314" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">FOUNDRY ARCADE</text>
+                    <!-- Walk time pill chips -->
+                    <g class="map-walk-chip" transform="translate(334, 206)">
+                      <rect x="-38" y="-9.5" width="76" height="19" rx="9.5" />
+                      <text y="0.5">14 min walk</text>
+                    </g>
+                    <g class="map-walk-chip" transform="translate(566, 194)">
+                      <rect x="-38" y="-9.5" width="76" height="19" rx="9.5" />
+                      <text y="0.5">16 min walk</text>
+                    </g>
+                    <g class="map-walk-chip" transform="translate(428, 286)">
+                      <rect x="-38" y="-9.5" width="76" height="19" rx="9.5" />
+                      <text y="0.5">11 min walk</text>
+                    </g>
 
                     <!-- Interactive Courtyard Pins -->
                     ${HOUSES.map(
@@ -161,8 +158,12 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                           transform="translate(${h.mapPos.x}, ${h.mapPos.y})"
                         >
                           <circle class="node-pulse" r="24" />
-                          <circle class="node-ring" r="15" />
+                          <circle class="node-ring" r="15" filter="url(#pin-shadow)" />
                           <text class="node-code">Y${idx + 1}</text>
+                          <g class="node-tag" transform="translate(0, -25)">
+                            <rect x="-42" y="-9" width="84" height="18" rx="9" />
+                            <text y="0.5">${escapeHtml(h.name.replace('Seien ', ''))}</text>
+                          </g>
                         </g>
                       `
                     ).join('')}
