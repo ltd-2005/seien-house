@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import {
   ALL_PHOTO_PLATES,
   ARTISANS,
@@ -12,6 +13,7 @@ import {
   renderPlaceholder,
 } from '../data';
 import { openMorphDialog } from '../morphDialog';
+import { bindPointerInteractions, prefersReduced } from '../motion';
 import type { PageModule } from '../router';
 
 export function housePage(
@@ -691,10 +693,12 @@ export function catalogPage(): PageModule {
     mount: (root) => {
       let view: 'grid' | 'list' = 'grid';
       let filter = 'all';
+      let pointerCleanup: (() => void) | null = null;
       const mountEl = root.querySelector<HTMLElement>('#catalog-mount');
 
-      const draw = () => {
+      const draw = (animate = false) => {
         if (!mountEl) return;
+        pointerCleanup?.();
         const items = ALL_PHOTO_PLATES.filter((p) => filter === 'all' || p.category === filter);
         if (view === 'grid') {
           mountEl.innerHTML = `
@@ -731,6 +735,16 @@ export function catalogPage(): PageModule {
             </div>
           `;
         }
+
+        pointerCleanup = bindPointerInteractions(mountEl);
+        if (animate && !prefersReduced()) {
+          const cards = mountEl.querySelectorAll<HTMLElement>('.catalog-card, .catalog-list-row');
+          gsap.fromTo(
+            cards,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.38, stagger: 0.025, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
       };
 
       root.querySelectorAll<HTMLButtonElement>('[data-cat-view]').forEach((btn) => {
@@ -739,7 +753,7 @@ export function catalogPage(): PageModule {
           root.querySelectorAll<HTMLButtonElement>('[data-cat-view]').forEach((b) =>
             b.classList.toggle('is-active', b === btn)
           );
-          draw();
+          draw(true);
         });
       });
 
@@ -749,10 +763,11 @@ export function catalogPage(): PageModule {
           root.querySelectorAll<HTMLButtonElement>('[data-cat-filter]').forEach((b) =>
             b.classList.toggle('is-active', b === btn)
           );
-          draw();
+          draw(true);
         });
       });
-      draw();
+      draw(false);
+      return () => pointerCleanup?.();
     },
   };
 }

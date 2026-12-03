@@ -1,3 +1,5 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   BRAND,
   CRAFTS,
@@ -14,6 +16,7 @@ import {
 } from '../data';
 import { mountHeroCanvas } from '../heroCanvas';
 import { openMorphDialog } from '../morphDialog';
+import { prefersReduced } from '../motion';
 import type { PageModule } from '../router';
 
 export function homePage(openReserve: (yard?: string, experience?: string) => void, openFilm: () => void): PageModule {
@@ -321,9 +324,17 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
             <div class="craft-grid">
               <div class="craft-preview-col" id="craft-preview-col">
                 <a href="/craft/${firstCraft.slug}" data-link id="craft-preview-link" data-cursor="Open craft">
-                  <div id="craft-preview-plate">${renderPlaceholder(firstCraft.photo, { showCaption: true })}</div>
+                  <div id="craft-preview-plate" class="craft-preview-stack">
+                    ${CRAFTS.map(
+                      (c, i) => `
+                        <div class="craft-preview-slide${i === 0 ? ' is-active' : ''}" data-craft-slide="${c.slug}">
+                          ${renderPlaceholder(c.photo, { showCaption: true })}
+                        </div>
+                      `
+                    ).join('')}
+                  </div>
                 </a>
-                <div class="craft-preview-meta">
+                <div class="craft-preview-meta" id="craft-preview-meta">
                   <span class="mono-label" id="craft-preview-spec">${escapeHtml(firstCraft.shortSpec)}</span>
                   <p class="t-body" id="craft-preview-summary">${escapeHtml(firstCraft.summary)}</p>
                   <span class="mono-label" id="craft-preview-lead">Lead: ${escapeHtml(firstCraft.lead)}</span>
@@ -356,7 +367,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                             <span class="craft-split-pill__in">
                               ${
                                 pillPhoto
-                                  ? `<img src="${pillPhoto}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover" />`
+                                  ? `<img src="${pillPhoto}" alt="" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                                   : ''
                               }
                             </span>
@@ -383,14 +394,14 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 <div class="wse-layer wse-layer--a" id="wse-layer-a">
                   ${
                     photoUrl('WSE-A')
-                      ? `<img src="${photoUrl('WSE-A')}" alt="Cast-iron roaster at Seien Kawabata" loading="lazy" style="width:100%;height:100%;object-fit:cover" />`
+                      ? `<img src="${photoUrl('WSE-A')}" alt="Cast-iron roaster at Seien Kawabata" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                       : ''
                   }
                 </div>
                 <div class="wse-layer wse-layer--b" id="wse-layer-b">
                   ${
                     photoUrl('WSE-B')
-                      ? `<img src="${photoUrl('WSE-B')}" alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="lazy" style="width:100%;height:100%;object-fit:cover" />`
+                      ? `<img src="${photoUrl('WSE-B')}" alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                       : ''
                   }
                 </div>
@@ -524,7 +535,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                   >
                     ${
                       matSrc
-                        ? `<img class="mat-panel__bg" src="${matSrc}" alt="${escapeHtml(m.name)} material texture" loading="lazy" />`
+                        ? `<img class="mat-panel__bg" src="${matSrc}" alt="${escapeHtml(m.name)} material texture" loading="eager" decoding="async" />`
                         : ''
                     }
                     <span class="mat-panel__scrim" aria-hidden="true"></span>
@@ -742,6 +753,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       // 2. Interactive City Map switching
       let activeHouseSlug = HOUSES[0].slug;
       const selectHouse = (slug: string) => {
+        if (slug === activeHouseSlug) return;
         const h = HOUSES.find((item) => item.slug === slug);
         if (!h) return;
         activeHouseSlug = h.slug;
@@ -767,6 +779,15 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
         setText('#dossier-transit', h.transit);
         const link = root.querySelector<HTMLAnchorElement>('#dossier-link');
         if (link) link.setAttribute('href', `/house/${h.slug}`);
+
+        const dossier = root.querySelector<HTMLElement>('#map-dossier');
+        if (dossier && !prefersReduced()) {
+          gsap.fromTo(
+            dossier.querySelectorAll('#dossier-district, #dossier-name, #dossier-summary, .dossier-meta-grid'),
+            { opacity: 0.35, y: 6 },
+            { opacity: 1, y: 0, duration: 0.36, stagger: 0.03, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform,opacity' }
+          );
+        }
       };
 
       root.querySelectorAll<HTMLElement>('[data-map-select]').forEach((btn) => {
@@ -786,22 +807,33 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
         openReserve(h ? `${h.name.replace('Seien ', '')} (${h.district})` : undefined);
       });
 
-      // 3. Oversized Craft Index live hover/focus preview swap
+      // 3. Oversized Craft Index smooth crossfade hover/focus preview
       const craftRows = root.querySelectorAll<HTMLAnchorElement>('[data-craft-slug]');
+      const craftSlides = root.querySelectorAll<HTMLElement>('[data-craft-slide]');
+      let activeCraftSlug = CRAFTS[0].slug;
       const setCraftPreview = (slug: string) => {
+        if (slug === activeCraftSlug) return;
         const c = CRAFTS.find((item) => item.slug === slug);
         if (!c) return;
+        activeCraftSlug = slug;
         craftRows.forEach((row) => row.classList.toggle('is-active', row.dataset.craftSlug === slug));
-        const plateWrap = root.querySelector<HTMLElement>('#craft-preview-plate');
+        craftSlides.forEach((slide) => slide.classList.toggle('is-active', slide.dataset.craftSlide === slug));
         const link = root.querySelector<HTMLAnchorElement>('#craft-preview-link');
+        const meta = root.querySelector<HTMLElement>('#craft-preview-meta');
         const spec = root.querySelector<HTMLElement>('#craft-preview-spec');
         const sum = root.querySelector<HTMLElement>('#craft-preview-summary');
         const lead = root.querySelector<HTMLElement>('#craft-preview-lead');
-        if (plateWrap) plateWrap.innerHTML = renderPlaceholder(c.photo, { showCaption: true });
         if (link) link.setAttribute('href', `/craft/${c.slug}`);
         if (spec) spec.textContent = c.shortSpec;
         if (sum) sum.textContent = c.summary;
         if (lead) lead.textContent = `Lead: ${c.lead}`;
+        if (meta && !prefersReduced()) {
+          gsap.fromTo(
+            meta,
+            { opacity: 0.35, y: 6 },
+            { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform,opacity' }
+          );
+        }
       };
       craftRows.forEach((row) => {
         const slug = row.dataset.craftSlug || CRAFTS[0].slug;
@@ -815,7 +847,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       const menuGrid = root.querySelector<HTMLElement>('#menu-cards-grid');
       const countLbl = root.querySelector<HTMLElement>('#menu-count-label');
 
-      const renderMenuIndex = () => {
+      const renderMenuIndex = (animate = false) => {
         if (!menuGrid) return;
         const filtered = DRINKS.filter((d) => {
           const catOk = activeCat === 'All' || d.category === activeCat;
@@ -831,6 +863,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
               <p class="t-body">No offerings match that yard and category combination. Switch back to All yards to view the complete menu.</p>
             </div>
           `;
+          if (animate) ScrollTrigger.refresh();
           return;
         }
         menuGrid.innerHTML = filtered
@@ -860,7 +893,17 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           )
           .join('');
 
-        menuGrid.querySelectorAll<HTMLElement>('[data-morph-drink]').forEach((card) => {
+        const cards = menuGrid.querySelectorAll<HTMLElement>('[data-morph-drink]');
+        if (animate && !prefersReduced() && cards.length) {
+          gsap.fromTo(
+            cards,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.38, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+        if (animate) ScrollTrigger.refresh();
+
+        cards.forEach((card) => {
           card.addEventListener('click', () => {
             const slug = card.dataset.morphDrink;
             const d = DRINKS.find((item) => item.slug === slug);
@@ -906,7 +949,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           root.querySelectorAll<HTMLButtonElement>('[data-menu-cat]').forEach((b) =>
             b.classList.toggle('is-active', b === btn)
           );
-          renderMenuIndex();
+          renderMenuIndex(true);
         });
       });
 
@@ -916,10 +959,10 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           root.querySelectorAll<HTMLButtonElement>('[data-menu-yard]').forEach((b) =>
             b.classList.toggle('is-active', b === btn)
           );
-          renderMenuIndex();
+          renderMenuIndex(true);
         });
       });
-      renderMenuIndex();
+      renderMenuIndex(false);
 
       // 5. Material Flex Accordion smooth hover/focus/click toggle
       const matPanels = root.querySelectorAll<HTMLButtonElement>('[data-mat-panel]');

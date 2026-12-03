@@ -1449,14 +1449,16 @@ export function renderPlaceholder(
   const cursorAttr = opts?.cursor ? ` data-cursor="${opts.cursor}"` : '';
   const src = photoUrl(slot.code);
   const showCap = !src && opts?.showCaption !== false;
-  const loadAttr = opts?.eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+  const loadAttr = opts?.eager
+    ? 'loading="eager" fetchpriority="high" decoding="async"'
+    : 'loading="eager" decoding="async"';
 
   return `
     <figure class="ph${src ? ' ph--photo' : ''}${cls}" style="--r:${slot.ratio};--a:${slot.tints[0]};--b:${slot.tints[1]};"${cursorAttr}>
       <div class="ph-in" ${src ? '' : `role="img" aria-label="Photo to come: ${escapeHtml(slot.caption)}"`}>
         ${
           src
-            ? `<img class="ph-img" src="${src}" alt="${escapeHtml(slot.caption)}" ${loadAttr} decoding="async" onload="this.classList.add('is-loaded')" />`
+            ? `<img class="ph-img" src="${src}" alt="${escapeHtml(slot.caption)}" ${loadAttr} onload="this.classList.add('is-loaded')" />`
             : ''
         }
         <span class="ph-glint" aria-hidden="true"></span>

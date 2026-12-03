@@ -63,14 +63,32 @@ export function initSmoothScroll(): void {
   gsap.ticker.lagSmoothing(0);
 }
 
+let scrollLockDepth = 0;
+
 export function stopScroll(): void {
+  scrollLockDepth += 1;
+  if (scrollLockDepth > 1) return;
   lenisInstance?.stop();
+  const beforeWidth = document.documentElement.clientWidth;
+  document.documentElement.style.overflow = 'hidden';
   document.body.style.overflow = 'hidden';
+  const shift = document.documentElement.clientWidth - beforeWidth;
+  if (shift > 0) {
+    document.body.style.paddingRight = `${shift}px`;
+    const header = document.getElementById('site-header');
+    if (header) header.style.paddingRight = `${shift}px`;
+  }
 }
 
 export function startScroll(): void {
-  lenisInstance?.start();
+  if (scrollLockDepth > 0) scrollLockDepth -= 1;
+  if (scrollLockDepth > 0) return;
+  document.documentElement.style.overflow = '';
   document.body.style.overflow = '';
+  document.body.style.paddingRight = '';
+  const header = document.getElementById('site-header');
+  if (header) header.style.paddingRight = '';
+  lenisInstance?.start();
 }
 
 export function scrollToTopInstant(): void {
