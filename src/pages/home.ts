@@ -449,7 +449,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                   Filter by category or courtyard house. Select any offering to read its harvest story, brewing curve, and pairing notes.
                 </p>
               </div>
-              <span class="mono-label" id="menu-count-label">${DRINKS.length} offerings</span>
+              <span class="mono-label label-body-bold" id="menu-count-label">${DRINKS.length} offerings</span>
             </div>
 
             <div class="index-toolbar">
@@ -491,7 +491,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           <div class="wrap">
             <div class="founders-split">
               <div>
-                <span class="eyebrow">Origin and material</span>
+                <span class="eyebrow label-body-bold">Origin and material</span>
                 <h2 class="t-h1" data-reveal="mask">
                   <span class="mask-line"><span>Built by an architect</span></span>
                   <span class="mask-line"><span>and a <em>tea agronomist</em></span></span>
@@ -920,16 +920,21 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       });
       renderMenuIndex();
 
-      // 5. Material Flex Accordion keyboard/click toggle
+      // 5. Material Flex Accordion smooth hover/focus/click toggle
       const matPanels = root.querySelectorAll<HTMLButtonElement>('[data-mat-panel]');
-      matPanels.forEach((panel) => {
-        panel.addEventListener('click', () => {
-          matPanels.forEach((p) => {
-            const on = p === panel;
-            p.classList.toggle('is-open', on);
-            p.setAttribute('aria-expanded', on ? 'true' : 'false');
-          });
+      const openMatPanel = (target: HTMLButtonElement) => {
+        matPanels.forEach((p) => {
+          const on = p === target;
+          p.classList.toggle('is-open', on);
+          p.setAttribute('aria-expanded', on ? 'true' : 'false');
         });
+      };
+      matPanels.forEach((panel) => {
+        panel.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'touch') openMatPanel(panel);
+        });
+        panel.addEventListener('focus', () => openMatPanel(panel));
+        panel.addEventListener('click', () => openMatPanel(panel));
       });
 
       // 6. Journal Horizontal Carousel arrows
