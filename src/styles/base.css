@@ -191,6 +191,11 @@ a {
   margin-bottom: 14px;
 }
 
+.label-body-bold {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
 /* ==========================================================================
    TINTED PHOTO PLACEHOLDERS (.ph)
    Photo-matched dual-tone fields with architectural soft light & bottom caption

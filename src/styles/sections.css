@@ -922,24 +922,28 @@
 .material-accordion {
   display: flex;
   gap: 12px;
-  min-height: 360px;
+  height: clamp(360px, 31vw, 420px);
+  align-items: stretch;
 }
 
 .mat-panel {
   position: relative;
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
   border-radius: var(--r-media);
   overflow: hidden;
   padding: 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   color: #ebf0ed;
   background: linear-gradient(160deg, var(--a), var(--b));
   cursor: pointer;
   border: none;
   text-align: left;
   isolation: isolate;
+  will-change: flex-grow;
   transition: flex-grow 0.65s var(--ease-architect);
 }
 
@@ -951,10 +955,10 @@
   object-fit: cover;
   z-index: 0;
   transform: scale(1.06);
+  will-change: transform;
   transition: transform 0.8s var(--ease-settle);
 }
 
-.mat-panel:hover .mat-panel__bg,
 .mat-panel.is-open .mat-panel__bg {
   transform: scale(1);
 }
@@ -977,9 +981,7 @@
   z-index: 2;
 }
 
-.mat-panel:hover,
-.mat-panel.is-open,
-.mat-panel:focus-visible {
+.mat-panel.is-open {
   flex-grow: 3.1;
 }
 
@@ -992,20 +994,27 @@
 }
 
 .mat-panel__detail {
-  max-width: 36ch;
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  z-index: 2;
+  width: clamp(250px, 28vw, 360px);
+  max-width: none;
   font-size: 0.88rem;
   line-height: 1.5;
   color: rgba(235, 240, 237, 0.86);
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.35s ease 0.12s, transform 0.45s var(--ease-settle) 0.12s;
+  transform: translateY(8px);
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition: opacity 0.18s ease 0s, transform 0.28s var(--ease-settle) 0s;
 }
 
-.mat-panel:hover .mat-panel__detail,
-.mat-panel.is-open .mat-panel__detail,
-.mat-panel:focus-visible .mat-panel__detail {
+.mat-panel.is-open .mat-panel__detail {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 0.35s ease 0.2s, transform 0.45s var(--ease-settle) 0.2s;
 }
 
 @media (max-width: 900px) {
@@ -1014,14 +1023,28 @@
   }
   .material-accordion {
     flex-direction: column;
-    min-height: auto;
+    height: auto;
   }
   .mat-panel {
+    flex: none;
+    height: auto;
     min-height: 190px;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .mat-panel.is-open {
+    flex-grow: 0;
   }
   .mat-panel__detail {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    max-width: 48ch;
     opacity: 1;
     transform: none;
+    pointer-events: auto;
+    transition: none;
   }
 }
 
