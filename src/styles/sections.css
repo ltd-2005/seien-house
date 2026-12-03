@@ -180,16 +180,54 @@
 
 .map-svg-box {
   position: relative;
+  aspect-ratio: 820 / 420;
   border-radius: var(--r-media);
   background: var(--bg);
   border: 1px solid var(--line);
   overflow: hidden;
 }
 
-.city-svg {
+.map-base-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  min-height: 360px;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.35s var(--ease-quiet);
+}
+
+.map-base-img--light {
+  opacity: 1;
+}
+
+.map-base-img--dark {
+  opacity: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .map-base-img--light {
+    opacity: 0;
+  }
+  :root:not([data-theme='light']) .map-base-img--dark {
+    opacity: 1;
+  }
+}
+
+:root[data-theme='dark'] .map-base-img--light {
+  opacity: 0;
+}
+
+:root[data-theme='dark'] .map-base-img--dark {
+  opacity: 1;
+}
+
+.city-svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
 }
 
 .city-svg .draw-path {
@@ -198,13 +236,34 @@
   stroke-linejoin: round;
 }
 
+.map-route-halo {
+  stroke: var(--surface);
+  stroke-opacity: 0.72;
+}
+
+.map-walk-chip rect {
+  fill: color-mix(in srgb, var(--surface) 92%, transparent);
+  stroke: var(--line);
+  stroke-width: 0.9;
+}
+
+.map-walk-chip text {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
 .map-node {
   cursor: pointer;
 }
 
 .map-node .node-pulse {
   fill: var(--accent);
-  opacity: 0.16;
+  opacity: 0.2;
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 0.35s var(--ease-settle), opacity 0.3s ease;
@@ -212,8 +271,8 @@
 
 .map-node.is-active .node-pulse,
 .map-node:hover .node-pulse {
-  transform: scale(1.45);
-  opacity: 0.32;
+  transform: scale(1.48);
+  opacity: 0.36;
 }
 
 .map-node .node-ring {
@@ -225,7 +284,8 @@
 
 .map-node.is-active .node-ring {
   fill: var(--accent);
-  stroke: var(--accent);
+  stroke: var(--accent-ink);
+  stroke-width: 2;
 }
 
 .map-node .node-code {
@@ -240,6 +300,37 @@
 
 .map-node.is-active .node-code {
   fill: var(--accent-ink);
+}
+
+.map-node .node-tag {
+  pointer-events: none;
+}
+
+.map-node .node-tag rect {
+  fill: color-mix(in srgb, var(--surface) 94%, transparent);
+  stroke: var(--line);
+  stroke-width: 0.9;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.map-node .node-tag text {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill 0.25s ease;
+}
+
+.map-node.is-active .node-tag rect {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.map-node.is-active .node-tag text {
+  fill: var(--bg);
 }
 
 .map-dossier {
