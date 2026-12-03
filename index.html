@@ -150,9 +150,13 @@
     <!-- Main Dynamic Application Container -->
     <main id="app" tabindex="-1"></main>
 
-    <!-- Persistent Architectural Footer (Populous Taxonomy + Self-Fitting Wordmark) -->
+    <!-- Persistent Architectural Footer (Nocturnal Photo Backdrop + Self-Fitting Wordmark) -->
     <footer class="site-footer" id="site-footer">
-      <div class="wrap">
+      <div class="footer-bg-media" aria-hidden="true">
+        <img class="footer-bg-img" id="footer-bg-img" alt="" />
+        <div class="footer-bg-scrim"></div>
+      </div>
+      <div class="wrap footer-inner">
         <div class="footer-top">
           <div class="footer-col footer-col--lead">
             <p class="footer-statement">
@@ -369,24 +373,6 @@
             <span class="cta-pill__text">↳ Confirm seat request</span>
           </button>
         </form>
-      </div>
-    </div>
-
-    <!-- Explore in Pictures Lightbox Modal (Populous Showcase Feature) -->
-    <div id="lightbox-modal" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Courtyard photo gallery" hidden>
-      <div class="drawer-scrim" data-close-overlay="lightbox-modal"></div>
-      <div class="drawer-sheet drawer-sheet--panel drawer-sheet--wide">
-        <div class="drawer-head">
-          <span class="mono-label" id="lightbox-title">Explore in pictures</span>
-          <div class="lightbox-nav-tools">
-            <span class="mono-label" id="lightbox-count">1 of 4</span>
-            <button type="button" class="tool-pill" id="lightbox-prev" aria-label="Previous plate">← Prev</button>
-            <button type="button" class="tool-pill" id="lightbox-next" aria-label="Next plate">Next →</button>
-            <button type="button" class="tool-pill" data-close-overlay="lightbox-modal">↳ Close</button>
-          </div>
-        </div>
-        <div id="lightbox-stage" class="lightbox-stage"></div>
-        <div id="lightbox-thumbs" class="lightbox-thumbs"></div>
       </div>
     </div>
 

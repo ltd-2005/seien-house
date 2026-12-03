@@ -7,7 +7,6 @@ import {
   HOUSES,
   JOURNAL,
   OPEN_ROLES,
-  PhotoSlot,
   escapeHtml,
   renderPlaceholder,
 } from '../data';
@@ -16,8 +15,7 @@ import type { PageModule } from '../router';
 
 export function housePage(
   slug: string,
-  openReserve: (yard?: string) => void,
-  openLightbox: (title: string, plates: PhotoSlot[], startIdx?: number) => void
+  openReserve: (yard?: string) => void
 ): PageModule {
   const idx = Math.max(
     0,
@@ -37,9 +35,7 @@ export function housePage(
         <div class="wrap">
           <div class="crumb-bar">
             <a href="/#yards" data-link class="text-arrow-btn">← Back to all yards</a>
-            <button type="button" class="tool-pill" id="btn-explore-pictures" data-magnetic>
-              ↳ Explore in pictures (${house.gallery.length})
-            </button>
+            <span class="mono-label">${escapeHtml(house.role)} · ${house.areaSqm} sqm</span>
           </div>
 
           <div class="detail-hero-grid">
@@ -62,9 +58,9 @@ export function housePage(
           </div>
 
           <div style="margin-top:clamp(28px,4vw,48px)" data-reveal="clip-up">
-            <button type="button" class="yard-link-wrap" id="hero-plate-open" style="width:100%;border:none;padding:0;background:none;cursor:pointer" data-cursor="Open gallery">
+            <div class="yard-link-wrap">
               ${renderPlaceholder(house.heroPhoto, { showCaption: true })}
-            </button>
+            </div>
           </div>
         </div>
       </section>
@@ -109,16 +105,10 @@ export function housePage(
             ${house.gallery
               .slice(1, 3)
               .map(
-                (slot, gIdx) => `
-                  <button
-                    type="button"
-                    class="yard-link-wrap card-tilt"
-                    data-open-plate="${gIdx + 1}"
-                    style="border:none;padding:0;background:none;cursor:pointer;text-align:left"
-                    data-cursor="Inspect plate"
-                  >
+                (slot) => `
+                  <div class="yard-link-wrap">
                     ${renderPlaceholder(slot, { showCaption: true })}
-                  </button>
+                  </div>
                 `
               )
               .join('')}
@@ -219,12 +209,6 @@ export function housePage(
       </section>
     `,
     mount: (root) => {
-      const openAll = (start = 0) => openLightbox(`${house.name} plates`, house.gallery, start);
-      root.querySelector('#btn-explore-pictures')?.addEventListener('click', () => openAll(0));
-      root.querySelector('#hero-plate-open')?.addEventListener('click', () => openAll(0));
-      root.querySelectorAll<HTMLElement>('[data-open-plate]').forEach((el) => {
-        el.addEventListener('click', () => openAll(Number(el.dataset.openPlate || 0)));
-      });
       root.querySelector('#house-reserve-btn')?.addEventListener('click', () => {
         openReserve(`${house.name.replace('Seien ', '')} (${house.district})`);
       });
