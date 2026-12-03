@@ -1,0 +1,678 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+gsap.config({ force3D: true });
+
+export const prefersReduced = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const isFinePointer = () =>
+  window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches;
+
+let lenisInstance: Lenis | null = null;
+let lastScrollY = 0;
+
+export function getLenis(): Lenis | null {
+  return lenisInstance;
+}
+
+export function initSmoothScroll(): void {
+  const header = document.getElementById('site-header');
+  const progressBar = document.getElementById('scroll-progress');
+
+  if (prefersReduced()) {
+    header?.classList.add('is-frosted');
+    return;
+  }
+
+  lenisInstance = new Lenis({
+    lerp: 0.085,
+    wheelMultiplier: 0.92,
+    smoothWheel: true,
+  });
+
+  lenisInstance.on('scroll', ({ scroll, limit }: { scroll: number; limit: number }) => {
+    ScrollTrigger.update();
+    if (Math.abs(scroll - lastScrollY) > 6) resetCursor();
+
+    if (progressBar && limit > 0) {
+      progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, scroll / limit))})`;
+    }
+
+    if (header) {
+      if (scroll > 54) {
+        header.classList.add('is-frosted');
+      } else {
+        header.classList.remove('is-frosted');
+      }
+      if (scroll > 220 && scroll - lastScrollY > 14) {
+        header.classList.add('is-hidden');
+      } else if (lastScrollY - scroll > 6 || scroll <= 140) {
+        header.classList.remove('is-hidden');
+      }
+    }
+    lastScrollY = scroll;
+  });
+
+  gsap.ticker.add((time) => {
+    lenisInstance?.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+}
+
+export function stopScroll(): void {
+  lenisInstance?.stop();
+  document.body.style.overflow = 'hidden';
+}
+
+export function startScroll(): void {
+  lenisInstance?.start();
+  document.body.style.overflow = '';
+}
+
+export function scrollToTopInstant(): void {
+  const header = document.getElementById('site-header');
+  header?.classList.remove('is-hidden', 'is-frosted');
+  const progressBar = document.getElementById('scroll-progress');
+  if (progressBar) progressBar.style.transform = 'scaleX(0)';
+
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  if (lenisInstance) {
+    lenisInstance.scrollTo(0, { immediate: true, force: true });
+  }
+  lastScrollY = 0;
+}
+
+export function resetCursor(): void {
+  const cursor = document.getElementById('custom-cursor');
+  cursor?.classList.remove('is-disc', 'is-link');
+}
+
+export function scrollToTarget(target: string | HTMLElement | number): void {
+  if (lenisInstance && !prefersReduced()) {
+    lenisInstance.scrollTo(target, { offset: -74, duration: 1.2 });
+  } else if (typeof target === 'number') {
+    window.scrollTo(0, target);
+  } else if (typeof target === 'string') {
+    const el = document.querySelector(target);
+    el?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth' });
+  } else {
+    target.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth' });
+  }
+}
+
+/* ==========================================================================
+   WELCOME NOREN COURTYARD CURTAIN INTRO
+   ========================================================================== */
+export function playWelcomeIntro(force = false): Promise<void> {
+  return new Promise((resolve) => {
+    const curtain = document.getElementById('welcome-curtain');
+    if (!curtain) {
+      resolve();
+      return;
+    }
+
+    const seen = !force && sessionStorage.getItem('seien-intro-seen') === '1';
+    if (prefersReduced() || seen) {
+      curtain.classList.add('is-done');
+      resolve();
+      return;
+    }
+
+    sessionStorage.setItem('seien-intro-seen', '1');
+    curtain.classList.remove('is-done');
+    stopScroll();
+
+    const counterEl = document.getElementById('welcome-counter');
+    const fillEl = document.getElementById('welcome-bar-fill');
+    const archEl = curtain.querySelector<HTMLElement>('.welcome-curtain__arch');
+    const draws = curtain.querySelectorAll<SVGGeometryElement>('.mon-draw');
+    const letters = curtain.querySelectorAll<HTMLElement>('.welcome-wordmark span');
+    const sub = curtain.querySelector<HTMLElement>('.welcome-sub');
+
+    gsap.set(curtain, { yPercent: 0 });
+    if (archEl) gsap.set(archEl, { scaleY: 1 });
+    gsap.set(draws, { strokeDashoffset: 1 });
+    gsap.set(letters, { yPercent: 115 });
+    if (sub) gsap.set(sub, { opacity: 0, y: 10 });
+    if (fillEl) gsap.set(fillEl, { scaleX: 0 });
+
+    let resolved = false;
+    const finish = () => {
+      if (resolved) return;
+      resolved = true;
+      curtain.classList.add('is-done');
+      startScroll();
+      resolve();
+    };
+
+    // Hard failsafe at 3.1s so the page is never blocked
+    const failsafe = window.setTimeout(finish, 3100);
+
+    const progress = { v: 0 };
+    const tl = gsap.timeline({
+      onComplete: () => {
+        window.clearTimeout(failsafe);
+        finish();
+      },
+    });
+
+    tl.to(draws, {
+      strokeDashoffset: 0,
+      duration: 0.85,
+      stagger: 0.08,
+      ease: 'power3.inOut',
+    })
+      .to(
+        letters,
+        {
+          yPercent: 0,
+          duration: 0.62,
+          stagger: 0.04,
+          ease: 'expo.out',
+        },
+        0.08
+      )
+      .to(
+        sub,
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+        },
+        0.32
+      )
+      .to(
+        progress,
+        {
+          v: 100,
+          duration: 0.9,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const n = Math.round(progress.v);
+            if (counterEl) counterEl.textContent = String(n).padStart(2, '0');
+            if (fillEl) fillEl.style.transform = `scaleX(${n / 100})`;
+          },
+        },
+        0.04
+      )
+      .addLabel('lift', '+=0.14')
+      .to(
+        curtain,
+        {
+          yPercent: -112,
+          duration: 1.0,
+          ease: 'power4.inOut',
+        },
+        'lift'
+      )
+      .to(
+        archEl,
+        {
+          scaleY: 0,
+          duration: 0.9,
+          ease: 'power4.inOut',
+        },
+        'lift'
+      );
+  });
+}
+
+/* ==========================================================================
+   CUSTOM FINE-POINTER CURSOR (DESKTOP 1024px+ ONLY)
+   ========================================================================== */
+export function initCustomCursor(): void {
+  const cursor = document.getElementById('custom-cursor');
+  const label = document.getElementById('cursor-label');
+  if (!cursor || !label || prefersReduced() || !isFinePointer()) return;
+
+  document.body.classList.add('has-custom-cursor');
+  let mx = window.innerWidth / 2;
+  let my = window.innerHeight / 2;
+  let cx = mx;
+  let cy = my;
+  let active = false;
+
+  const tick = () => {
+    cx += (mx - cx) * 0.28;
+    cy += (my - cy) * 0.28;
+    cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    if (active) requestAnimationFrame(tick);
+  };
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (!active) {
+        active = true;
+        cursor.classList.add('is-visible');
+        requestAnimationFrame(tick);
+      }
+
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      if (target.closest('input, textarea, select')) {
+        cursor.classList.remove('is-visible', 'is-disc', 'is-link');
+        return;
+      }
+      cursor.classList.add('is-visible');
+
+      const discHost = target.closest<HTMLElement>('[data-cursor]');
+      if (discHost) {
+        label.textContent = discHost.dataset.cursor || 'View';
+        cursor.classList.add('is-disc');
+        cursor.classList.remove('is-link');
+      } else if (target.closest('a, button, .map-node, .mat-panel')) {
+        cursor.classList.add('is-link');
+        cursor.classList.remove('is-disc');
+      } else {
+        cursor.classList.remove('is-link', 'is-disc');
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('pointerleave', () => {
+    cursor.classList.remove('is-visible');
+    active = false;
+  });
+}
+
+/* ==========================================================================
+   MAGNETIC BUTTONS, DIRECTIONAL HOVER FILLS & POINTER GLINT
+   ========================================================================== */
+export function bindPointerInteractions(root: ParentNode): () => void {
+  if (prefersReduced() || !isFinePointer()) return () => {};
+  const cleanups: (() => void)[] = [];
+
+  // Magnetic pull + directional entry fill on buttons
+  root.querySelectorAll<HTMLElement>('[data-magnetic], .cta-pill').forEach((btn) => {
+    const onMove = (e: PointerEvent) => {
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      btn.style.setProperty('--hx', `${x.toFixed(0)}px`);
+      btn.style.setProperty('--hy', `${y.toFixed(0)}px`);
+
+      if (btn.hasAttribute('data-magnetic')) {
+        const dx = ((x / r.width) - 0.5) * 14;
+        const dy = ((y / r.height) - 0.5) * 10;
+        gsap.to(btn, { x: dx, y: dy, duration: 0.32, ease: 'power3.out', overwrite: 'auto' });
+      }
+    };
+    const onLeave = () => {
+      if (btn.hasAttribute('data-magnetic')) {
+        gsap.to(btn, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
+      }
+    };
+    btn.addEventListener('pointermove', onMove, { passive: true });
+    btn.addEventListener('pointerleave', onLeave);
+    cleanups.push(() => {
+      btn.removeEventListener('pointermove', onMove);
+      btn.removeEventListener('pointerleave', onLeave);
+    });
+  });
+
+  // Pointer glint + micro-tilt on photo placeholder plates
+  root.querySelectorAll<HTMLElement>('.ph').forEach((plate) => {
+    const onMove = (e: PointerEvent) => {
+      const r = plate.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+      const y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+      plate.style.setProperty('--mx', `${x.toFixed(1)}%`);
+      plate.style.setProperty('--my', `${y.toFixed(1)}%`);
+    };
+    plate.addEventListener('pointermove', onMove, { passive: true });
+    cleanups.push(() => plate.removeEventListener('pointermove', onMove));
+  });
+
+  // 3D micro-tilt on showcase cards
+  root.querySelectorAll<HTMLElement>('.card-tilt').forEach((card) => {
+    const onMove = (e: PointerEvent) => {
+      const r = card.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+      const dy = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+      gsap.to(card, {
+        rotateY: dx * 5.5,
+        rotateX: -dy * 4.5,
+        transformPerspective: 900,
+        duration: 0.4,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    };
+    const onLeave = () => {
+      gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.65, ease: 'expo.out', overwrite: 'auto' });
+    };
+    card.addEventListener('pointermove', onMove, { passive: true });
+    card.addEventListener('pointerleave', onLeave);
+    cleanups.push(() => {
+      card.removeEventListener('pointermove', onMove);
+      card.removeEventListener('pointerleave', onLeave);
+    });
+  });
+
+  return () => cleanups.forEach((fn) => fn());
+}
+
+/* ==========================================================================
+   PAGE-SCOPED GSAP SCROLL CHOREOGRAPHY
+   ========================================================================== */
+export function mountStandardReveals(root: HTMLElement): gsap.Context {
+  const ctx = gsap.context(() => {
+    if (prefersReduced()) return;
+
+    // 1. Masked display lines rise smoothly
+    gsap.utils.toArray<HTMLElement>('[data-reveal="mask"]').forEach((el) => {
+      const spans = el.querySelectorAll<HTMLElement>('.mask-line > span');
+      const targets = spans.length ? spans : [el];
+      const immediate = el.hasAttribute('data-immediate');
+
+      gsap.from(targets, {
+        yPercent: 112,
+        opacity: 0,
+        duration: 1.05,
+        stagger: 0.08,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+        ...(immediate
+          ? { delay: 0.1 }
+          : {
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+              },
+            }),
+      });
+    });
+
+    // 2. Fade-up prose & blocks
+    gsap.utils.toArray<HTMLElement>('[data-reveal="up"]').forEach((el) => {
+      const immediate = el.hasAttribute('data-immediate');
+      gsap.from(el, {
+        y: 28,
+        opacity: 0,
+        duration: 0.82,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+        ...(immediate
+          ? { delay: 0.24 }
+          : {
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 89%',
+                once: true,
+              },
+            }),
+      });
+    });
+
+    // 3. Clip-path architectural photo reveals + inner image settle
+    gsap.utils.toArray<HTMLElement>('[data-reveal="clip-up"]').forEach((el) => {
+      const inner = el.querySelector<HTMLElement>('.ph-in');
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          once: true,
+        },
+      });
+      tl.fromTo(
+        el,
+        { clipPath: 'inset(14% 0% 0% 0%)', opacity: 0.25 },
+        { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.08, ease: 'power4.inOut', clearProps: 'clipPath,opacity' }
+      );
+      if (inner) {
+        tl.fromTo(inner, { scale: 1.2 }, { scale: 1.06, duration: 1.35, ease: 'expo.out' }, 0);
+      }
+    });
+
+    // 4. Staggered groups
+    gsap.utils.toArray<HTMLElement>('[data-stagger-group]').forEach((group) => {
+      const items = group.querySelectorAll<HTMLElement>('[data-stagger-item]');
+      if (!items.length) return;
+      gsap.from(items, {
+        y: 30,
+        opacity: 0,
+        duration: 0.78,
+        stagger: 0.08,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: group,
+          start: 'top 86%',
+          once: true,
+        },
+      });
+    });
+
+    // 5. Hairline dividers draw across
+    gsap.utils.toArray<HTMLElement>('.hairline-rule').forEach((rule) => {
+      gsap.from(rule, {
+        scaleX: 0,
+        duration: 0.95,
+        ease: 'power3.inOut',
+        scrollTrigger: {
+          trigger: rule,
+          start: 'top 92%',
+          once: true,
+        },
+      });
+    });
+
+    // 6. Self-drawing SVG paths on Kurotani Bay city map
+    gsap.utils.toArray<SVGGeometryElement>('[data-draw-svg]').forEach((path) => {
+      const len = path.getTotalLength();
+      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+      gsap.to(path, {
+        strokeDashoffset: 0,
+        duration: 1.5,
+        ease: 'power3.inOut',
+        scrollTrigger: {
+          trigger: path.closest('svg') || path,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+    });
+
+    // 7. Gentle vertical parallax on asymmetric yard plates
+    gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+      const speed = parseFloat(el.dataset.parallax || '0.08');
+      gsap.to(el, {
+        yPercent: speed * 100,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    });
+
+    // 8. Pinned Horizontal Photo & Drink Showcase (Desktop >= 768px only)
+    const hWrap = root.querySelector<HTMLElement>('#h-gallery-wrap');
+    const hTrack = root.querySelector<HTMLElement>('#h-gallery-track');
+    const hFill = root.querySelector<HTMLElement>('#h-gallery-fill');
+    const hCounter = root.querySelector<HTMLElement>('#h-gallery-counter');
+
+    if (hWrap && hTrack) {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        const slides = gsap.utils.toArray<HTMLElement>('.drink-slide', hTrack);
+        const getDist = () => Math.max(0, hTrack.scrollWidth - window.innerWidth + 48);
+
+        gsap.to(hTrack, {
+          x: () => -getDist(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hWrap,
+            start: 'top top',
+            end: () => `+=${getDist()}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (hFill) hFill.style.transform = `scaleX(${self.progress})`;
+              if (hCounter && slides.length) {
+                const idx = Math.min(slides.length, Math.max(1, Math.round(self.progress * (slides.length - 1)) + 1));
+                hCounter.textContent = `${String(idx).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+              }
+              const viewMid = window.innerWidth * 0.5;
+              slides.forEach((slide) => {
+                const rect = slide.getBoundingClientRect();
+                const center = rect.left + rect.width * 0.5;
+                const distNorm = Math.min(1, Math.abs(center - viewMid) / (window.innerWidth * 0.65));
+                const scale = 1 - distNorm * 0.08;
+                const opacity = 1 - distNorm * 0.34;
+                slide.style.transform = `scale(${scale.toFixed(3)})`;
+                slide.style.opacity = opacity.toFixed(3);
+              });
+            },
+          },
+        });
+      });
+    }
+
+    // 8B. Pinned Scroll Word-Split Expand (#roastery-lab, Desktop >= 768px)
+    const wsePin = root.querySelector<HTMLElement>('#wse-pin');
+    const wseWin = root.querySelector<HTMLElement>('#wse-window');
+    const wseLeft = root.querySelector<HTMLElement>('#wse-word-left');
+    const wseRight = root.querySelector<HTMLElement>('#wse-word-right');
+    const wseLayerA = root.querySelector<HTMLElement>('#wse-layer-a');
+    const wseLayerB = root.querySelector<HTMLElement>('#wse-layer-b');
+    const wseScrim = root.querySelector<HTMLElement>('#wse-scrim');
+    const wseCaption = root.querySelector<HTMLElement>('#wse-caption');
+
+    if (wsePin && wseWin && wseLeft && wseRight) {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        gsap.set(wseCaption, { opacity: 0, y: 28 });
+        gsap.set(wseLayerA, { scale: 1.24 });
+        gsap.set(wseLayerB, { scale: 1.22, opacity: 0 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: wsePin,
+            start: 'top top',
+            end: '+=190%',
+            pin: true,
+            scrub: 0.75,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        tl.to(
+          wseWin,
+          {
+            width: () => window.innerWidth,
+            height: () => window.innerHeight,
+            borderRadius: 0,
+            duration: 1,
+            ease: 'power2.inOut',
+          },
+          0
+        )
+          .to(wseLeft, { xPercent: -140, opacity: 0.08, duration: 0.85, ease: 'power2.in' }, 0)
+          .to(wseRight, { xPercent: 140, opacity: 0.08, duration: 0.85, ease: 'power2.in' }, 0)
+          .to(wseLayerA, { scale: 1.02, duration: 1, ease: 'none' }, 0)
+          .to(wseLayerB, { opacity: 1, scale: 1.0, duration: 0.65, ease: 'power1.inOut' }, 0.55)
+          .to(wseScrim, { opacity: 0.82, duration: 0.5 }, 0.6)
+          .to(wseCaption, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 0.72);
+      });
+    }
+
+    // 9. Canonical Sticky Scroll-Stack for Daily Ritual Collections (Desktop >= 861px)
+    const stackWrap = root.querySelector<HTMLElement>('#rituals-stack');
+    if (stackWrap) {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 861px)', () => {
+        const stages = gsap.utils.toArray<HTMLElement>('.ritual-card-stage', stackWrap);
+        stages.forEach((stage, i) => {
+          if (i === stages.length - 1) return;
+          const card = stage.querySelector<HTMLElement>('.ritual-card');
+          const veil = stage.querySelector<HTMLElement>('.ritual-card__veil');
+          if (!card) return;
+
+          gsap.to(card, {
+            scale: 0.92,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: stages[i + 1],
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+            },
+          });
+
+          if (veil) {
+            gsap.to(veil, {
+              opacity: 0.38,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: stages[i + 1],
+                start: 'top bottom',
+                end: 'top top',
+                scrub: true,
+              },
+            });
+          }
+        });
+      });
+    }
+  }, root);
+
+  return ctx;
+}
+
+/* ==========================================================================
+   GIANT SELF-FITTING FOOTER WORDMARK
+   ========================================================================== */
+export function initFooterWordmark(): void {
+  const wrap = document.getElementById('footer-wordmark-wrap');
+  const word = document.getElementById('footer-wordmark');
+  if (!wrap || !word) return;
+
+  const fit = () => {
+    const target = wrap.clientWidth;
+    if (!target) return;
+    word.style.fontSize = '120px';
+    const current = word.scrollWidth;
+    if (current > 0) {
+      const next = Math.max(48, Math.min(340, (target * 0.985 / current) * 120));
+      word.style.fontSize = `${next.toFixed(1)}px`;
+    }
+  };
+
+  const ro = new ResizeObserver(fit);
+  ro.observe(wrap);
+  document.fonts?.ready.then(fit);
+  fit();
+
+  if (!prefersReduced()) {
+    const chars = word.querySelectorAll<HTMLElement>('.fw-char');
+    gsap.from(chars, {
+      yPercent: 105,
+      opacity: 0,
+      duration: 0.9,
+      stagger: 0.045,
+      ease: 'expo.out',
+      scrollTrigger: {
+        trigger: wrap,
+        start: 'top 92%',
+        once: true,
+      },
+    });
+  }
+}
