@@ -43,8 +43,8 @@
 .mask-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
 }
 
 .mask-line > span {
@@ -259,6 +259,18 @@
 
 .map-node {
   cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-node:focus,
+.map-node:focus-visible {
+  outline: none;
+}
+
+.map-node:focus-visible .node-ring {
+  stroke: var(--accent);
+  stroke-width: 2.4;
 }
 
 .map-node .node-pulse {
@@ -784,7 +796,7 @@
 
 .wse-layer {
   position: absolute;
-  inset: -8%;
+  inset: 0;
   will-change: transform, opacity;
 }
 
@@ -1387,31 +1399,207 @@
 .facts-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
+}
+
+/* Balanced Bento layout for 3-step rituals & principles:
+   Step 01 spans full width as a featured horizontal lead card; Steps 02 & 03 pair cleanly below. */
+.facts-cards-grid--bento-3 > .fact-tile:first-child {
+  grid-column: 1 / -1;
+}
+
+.facts-cards-grid--1 {
+  grid-template-columns: 1fr;
 }
 
 .fact-tile {
-  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 2.4vw, 30px);
   border-radius: var(--r-panel);
   border: 1px solid var(--line);
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
+  transition:
+    border-color 0.3s var(--ease-settle),
+    box-shadow 0.35s var(--ease-settle),
+    background-color 0.3s ease;
+}
+
+.band--surface .fact-tile {
+  background: var(--bg);
+}
+
+/* Pointer-tracking botanical spotlight glow */
+.fact-tile::before,
+.gathering-card::before,
+.yard-mini-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent 66%
+  );
+  transition: opacity 0.32s var(--ease-quiet);
+  z-index: 0;
+}
+
+/* Top moss accent sweep rule */
+.fact-tile::after,
+.gathering-card::after,
+.yard-mini-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s var(--ease-architect);
+  z-index: 2;
+}
+
+.fact-tile:hover,
+.gathering-card:hover,
+.yard-mini-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  box-shadow: var(--shadow-tint);
+}
+
+.fact-tile:hover::before,
+.gathering-card:hover::before,
+.yard-mini-card:hover::before {
+  opacity: 1;
+}
+
+.fact-tile:hover::after,
+.gathering-card:hover::after,
+.yard-mini-card:hover::after {
+  transform: scaleX(1);
+}
+
+.fact-tile > *,
+.gathering-card > *,
+.yard-mini-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.fact-tile__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+}
+
+.fact-tile__num {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--accent) 42%, var(--ink-muted));
+  transition: color 0.3s ease, transform 0.35s var(--ease-settle);
+}
+
+.fact-tile:hover .fact-tile__num {
+  color: var(--accent);
+  transform: translateX(2px);
 }
 
 .fact-tile__val {
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  font-size: clamp(1.65rem, 2.8vw, 2.45rem);
   font-weight: 600;
   letter-spacing: -0.03em;
+  line-height: 1.08;
+  transition: color 0.28s ease;
+}
+
+.fact-tile:hover .fact-tile__val {
+  color: var(--accent);
+}
+
+.fact-tile__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 1.45vw, 1.28rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 2px 0 0;
 }
 
 .narrative-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(24px, 4vw, 60px);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(28px, 4.5vw, 64px);
   align-items: start;
+}
+
+.narrative-lead-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.narrative-plate {
+  margin-top: 10px;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.yard-mini-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 18px;
+  padding: 14px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  align-items: center;
+  transition:
+    border-color 0.3s var(--ease-settle),
+    box-shadow 0.35s var(--ease-settle);
+}
+
+.band--surface .yard-mini-card {
+  background: var(--bg);
+}
+
+.yard-mini-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.yard-mini-card__cta {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.gathering-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.3s var(--ease-settle),
+    box-shadow 0.35s var(--ease-settle);
 }
 
 .plate-grid-2 {
@@ -1535,5 +1723,15 @@
   .catalog-list-row {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+  .yard-mini-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .yard-mini-card {
+    grid-template-columns: 1fr;
   }
 }

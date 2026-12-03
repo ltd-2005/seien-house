@@ -31,7 +31,7 @@
   /* Typography */
   --font-display: 'Syne', 'Helvetica Neue', sans-serif;
   --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Fluid Type Scale */
   --t-hero: clamp(2.25rem, 4.35vw, 4.3rem);
