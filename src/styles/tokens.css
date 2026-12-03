@@ -27,6 +27,9 @@
 
   --scrim: rgba(14, 20, 17, 0.56);
   --shadow-tint: 0 22px 60px rgba(17, 22, 20, 0.09);
+  --btn-shadow: #111614;
+  --btn-shadow-inv: #030504;
+  --danger: #b23a3a;
 
   /* Typography */
   --font-display: 'Syne', 'Helvetica Neue', sans-serif;
@@ -97,6 +100,9 @@
 
     --scrim: rgba(4, 7, 6, 0.72);
     --shadow-tint: 0 26px 70px rgba(0, 0, 0, 0.42);
+    --btn-shadow: #020403;
+    --btn-shadow-inv: #020403;
+    --danger: #e67a7a;
   }
 }
 
@@ -122,4 +128,7 @@
 
   --scrim: rgba(4, 7, 6, 0.72);
   --shadow-tint: 0 26px 70px rgba(0, 0, 0, 0.42);
+  --btn-shadow: #020403;
+  --btn-shadow-inv: #020403;
+  --danger: #e67a7a;
 }

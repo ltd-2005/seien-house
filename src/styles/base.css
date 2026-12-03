@@ -313,7 +313,7 @@ button,
 }
 
 /* ==========================================================================
-   DIRECTIONAL HOVER-FILL CTA PILLS & LINKS
+   TACTILE PHYSICAL BUTTONS (CTA PILLS, TOOL PILLS & LINKS)
    ========================================================================== */
 .cta-pill {
   position: relative;
@@ -329,9 +329,29 @@ button,
   font-size: 0.88rem;
   font-weight: 500;
   white-space: nowrap;
-  overflow: hidden;
   cursor: pointer;
-  transition: color 0.35s var(--ease-settle), border-color 0.35s var(--ease-settle), transform 0.2s var(--ease-settle);
+  transform: translateY(0);
+  box-shadow: 0 0 0 0 var(--btn-shadow);
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s var(--ease-settle),
+    box-shadow 0.16s var(--ease-settle);
+}
+
+/* Invisible hover bridge below lifted button to prevent bottom-edge jitter */
+.cta-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.cta-pill:hover::after {
+  bottom: -6px;
+  pointer-events: auto;
 }
 
 .cta-pill--outline {
@@ -345,30 +365,22 @@ button,
 }
 
 .cta-pill__bg {
-  position: absolute;
-  width: 160%;
-  aspect-ratio: 1;
-  border-radius: 50%;
+  display: none;
+}
+
+.cta-pill:hover,
+.next-object-link:hover .cta-pill {
   background: var(--accent);
-  left: var(--hx, 50%);
-  top: var(--hy, 120%);
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.55s var(--ease-architect);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.cta-pill:hover .cta-pill__bg {
-  transform: translate(-50%, -50%) scale(1.65);
-}
-
-.cta-pill:hover {
   color: var(--accent-ink);
   border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 0 var(--btn-shadow);
 }
 
-.cta-pill:active {
-  transform: translateY(1px) scale(0.98);
+.cta-pill:active,
+.next-object-link:active .cta-pill {
+  transform: translateY(0);
+  box-shadow: 0 0 0 0 var(--btn-shadow);
 }
 
 .cta-pill__text {
@@ -410,6 +422,7 @@ button,
 }
 
 .tool-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -422,18 +435,33 @@ button,
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.28s var(--ease-quiet), color 0.28s var(--ease-quiet), border-color 0.28s var(--ease-quiet), transform 0.16s ease;
+  transform: translateY(0);
+  box-shadow: 0 0 0 0 var(--btn-shadow);
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s var(--ease-settle),
+    box-shadow 0.16s var(--ease-settle);
 }
 
-.tool-pill:hover,
+.tool-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tool-pill:hover::after {
+  bottom: -5px;
+  pointer-events: auto;
+}
+
 .tool-pill.is-active {
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
-}
-
-.tool-pill:active {
-  transform: scale(0.97);
 }
 
 .tool-pill--solid {
@@ -442,10 +470,34 @@ button,
   border-color: var(--ink);
 }
 
+.tool-pill:hover,
+.tool-pill.is-active:hover,
 .tool-pill--solid:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  transform: translateY(-3px);
+  box-shadow: 0 3px 0 0 var(--btn-shadow);
+}
+
+.tool-pill:active,
+.tool-pill--solid:active {
+  transform: translateY(0);
+  box-shadow: 0 0 0 0 var(--btn-shadow);
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Roll-Swap Nav Labels */
@@ -918,6 +970,10 @@ button,
   gap: 12px;
 }
 
+.drawer-nav-col .cta-pill {
+  align-self: flex-start;
+}
+
 .drawer-big-link {
   display: flex;
   flex-direction: column;
@@ -1047,19 +1103,24 @@ button,
   transition: border-color 0.2s ease;
 }
 
+.field-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
 .field-input:focus {
   border-color: var(--accent);
   outline: none;
 }
 
 .field-input[aria-invalid='true'] {
-  border-color: #b23a3a;
+  border-color: var(--danger);
 }
 
 .field-error {
   min-height: 1em;
   font-size: 0.78rem;
-  color: #b23a3a;
+  color: var(--danger);
 }
 
 .form-feedback {
@@ -1198,15 +1259,20 @@ button,
   background: #f1f5f3;
   color: #0f1412;
   border-color: #f1f5f3;
-}
-
-.site-footer .cta-pill__bg {
-  background: var(--inv-accent);
+  box-shadow: 0 0 0 0 var(--btn-shadow-inv);
 }
 
 .site-footer .cta-pill:hover {
+  background: var(--inv-accent);
   color: #0f1412;
   border-color: var(--inv-accent);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 0 var(--btn-shadow-inv);
+}
+
+.site-footer .cta-pill:active {
+  transform: translateY(0);
+  box-shadow: 0 0 0 0 var(--btn-shadow-inv);
 }
 
 .site-footer .text-arrow-btn {
@@ -1450,6 +1516,14 @@ button,
   .welcome-curtain,
   .custom-cursor {
     display: none !important;
+  }
+  .cta-pill:hover,
+  .next-object-link:hover .cta-pill,
+  .tool-pill:hover,
+  .tool-pill.is-active:hover,
+  .tool-pill--solid:hover {
+    transform: none !important;
+    box-shadow: none !important;
   }
   *,
   *::before,
