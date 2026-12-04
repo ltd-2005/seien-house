@@ -888,6 +888,7 @@ button,
   border-radius: var(--r-panel);
   max-height: 92dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--shadow-tint);
 }
 
@@ -1430,6 +1431,7 @@ button,
   width: min(880px, 100%);
   max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1521,7 +1523,8 @@ button,
   .next-object-link:hover .cta-pill,
   .tool-pill:hover,
   .tool-pill.is-active:hover,
-  .tool-pill--solid:hover {
+  .tool-pill--solid:hover,
+  .menu-index-card:hover {
     transform: none !important;
     box-shadow: none !important;
   }
