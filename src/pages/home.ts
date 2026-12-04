@@ -14,7 +14,7 @@ import {
   photoUrl,
   renderPlaceholder,
 } from '../data';
-import { mountHeroCanvas } from '../heroCanvas';
+import '../styles/shoji.css';
 import { openMorphDialog } from '../morphDialog';
 import { prefersReduced } from '../motion';
 import type { PageModule } from '../router';
@@ -32,39 +32,16 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       const firstCraft = CRAFTS[0];
 
       return `
-        <!-- 01. POINTER-REACTIVE HERO STAGE -->
-        <section class="hero-stage" id="hero-stage">
-          <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
-          <div class="wrap hero-grid">
-            <div class="hero-copy">
-              <span class="eyebrow" data-reveal="up" data-immediate>Kurotani Bay</span>
-              <h1 class="t-hero" data-reveal="mask" data-immediate>
-                <span class="mask-line"><span>Three quiet yards</span></span>
-                <span class="mask-line"><span>inside a <em>restless</em> city</span></span>
-              </h1>
-              <p class="t-lead" data-reveal="up" data-immediate>
-                Step off the avenue through stone and cedar for flannel-drip coffee, stone-milled Uji tea, and unhurried stillness.
-              </p>
-              <div class="hero-actions" data-reveal="up" data-immediate>
-                <a href="/#yards" data-link class="cta-pill" data-magnetic>
-                  <span class="cta-pill__bg"></span>
-                  <span class="cta-pill__text">↳ Explore the yards</span>
-                </a>
-                <button type="button" class="cta-pill cta-pill--outline" id="btn-open-film" data-magnetic>
-                  <span class="cta-pill__bg"></span>
-                  <span class="cta-pill__text">↳ Watch 60s courtyard study</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="hero-visual-stage" data-reveal="up" data-immediate>
-              <a href="${HERO_PHOTOS.main.route}" data-link class="hero-main-card" data-cursor="Explore yard">
-                ${renderPlaceholder(HERO_PHOTOS.main, { showCaption: true, eager: true })}
-              </a>
-              <a href="${HERO_PHOTOS.inset.route}" data-link class="hero-inset-card" data-cursor="Read pour">
-                ${renderPlaceholder(HERO_PHOTOS.inset, { showCaption: false, eager: true })}
-              </a>
-            </div>
+        <section class="shoji" id="hero-stage" aria-labelledby="shoji-title">
+          <img class="shoji__view" src="${photoUrl(HERO_PHOTOS.main.code)}" alt="${escapeHtml(HERO_PHOTOS.main.caption)}" fetchpriority="high" />
+          <div class="shoji__paper">
+            <p>Kurotani Bay · Courtyard Teahouse</p>
+            <h1 id="shoji-title">SEIEN<span lang="ja">静園</span></h1>
+          </div>
+          <div class="shoji__tools">
+            <label>Slide screen <input type="range" min="0" max="100" value="0" /></label>
+            <a href="/#yards" data-link>Explore the courtyards ↗</a>
+            <button type="button" id="btn-open-film">Watch the film</button>
           </div>
         </section>
 
@@ -736,12 +713,26 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
     mount: (root: HTMLElement) => {
       const cleanups: (() => void)[] = [];
 
-      // 1. Hero interactive canvas
-      const heroStage = root.querySelector<HTMLElement>('#hero-stage');
-      const heroCanvas = root.querySelector<HTMLCanvasElement>('#hero-canvas');
-      if (heroStage && heroCanvas) {
-        const handle = mountHeroCanvas(heroStage, heroCanvas);
-        cleanups.push(() => handle.destroy());
+      const stage = root.querySelector<HTMLElement>('.shoji');
+      const slider = stage?.querySelector<HTMLInputElement>('input');
+      if (stage && slider) {
+        const setOpening = (value: number) => {
+          slider.value = String(Math.round(value));
+          stage.style.setProperty('--slide', `-${value * 0.75}%`);
+        };
+        const slide = () => setOpening(slider.valueAsNumber);
+        const follow = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse' || prefersReduced() ||
+              (event.target instanceof Element && event.target.closest('.shoji__tools'))) return;
+          const bounds = stage.getBoundingClientRect();
+          setOpening(100 * Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)));
+        };
+        stage.addEventListener('pointermove', follow);
+        slider.addEventListener('input', slide);
+        cleanups.push(() => {
+          stage.removeEventListener('pointermove', follow);
+          slider.removeEventListener('input', slide);
+        });
       }
 
       // Film modal button
