@@ -240,7 +240,7 @@
     <!-- Full-Screen Categorized Navigation Drawer (Populous Style) -->
     <div id="nav-drawer" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
       <div class="drawer-scrim" data-close-overlay="nav-drawer"></div>
-      <div class="drawer-sheet drawer-sheet--full">
+      <div class="drawer-sheet drawer-sheet--full" data-lenis-prevent>
         <div class="wrap drawer-full__inner">
           <div class="drawer-head">
             <span class="mono-label">SEIEN Kurotani Bay</span>
@@ -291,7 +291,7 @@
     <!-- Live Search Overlay -->
     <div id="search-modal" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Search SEIEN" hidden>
       <div class="drawer-scrim" data-close-overlay="search-modal"></div>
-      <div class="drawer-sheet drawer-sheet--panel">
+      <div class="drawer-sheet drawer-sheet--panel" data-lenis-prevent>
         <div class="drawer-head">
           <span class="mono-label">Search yards, drinks, craft, and stories</span>
           <button type="button" class="tool-pill" data-close-overlay="search-modal">↳ Close</button>
@@ -306,14 +306,14 @@
             autocomplete="off"
           />
         </div>
-        <div id="search-results-list" class="search-results-list" aria-live="polite"></div>
+        <div id="search-results-list" class="search-results-list" aria-live="polite" data-lenis-prevent></div>
       </div>
     </div>
 
     <!-- Seat and Tasting Reservation Drawer -->
     <div id="reserve-drawer" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Reserve a courtyard seat" hidden>
       <div class="drawer-scrim" data-close-overlay="reserve-drawer"></div>
-      <div class="drawer-sheet drawer-sheet--side">
+      <div class="drawer-sheet drawer-sheet--side" data-lenis-prevent>
         <div class="drawer-head">
           <span class="mono-label">Courtyard Seating</span>
           <button type="button" class="tool-pill" data-close-overlay="reserve-drawer">↳ Close</button>
@@ -379,7 +379,7 @@
     <!-- Sixty-Second Film Storyboard Modal -->
     <div id="film-modal" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="SEIEN sixty-second courtyard film" hidden>
       <div class="drawer-scrim" data-close-overlay="film-modal"></div>
-      <div class="drawer-sheet drawer-sheet--panel drawer-sheet--wide">
+      <div class="drawer-sheet drawer-sheet--panel drawer-sheet--wide" data-lenis-prevent>
         <div class="drawer-head">
           <span class="mono-label">Sixty-Second Courtyard Film Study</span>
           <button type="button" class="tool-pill" data-close-overlay="film-modal">↳ Close</button>
@@ -392,7 +392,7 @@
     <div id="morph-overlay" class="morph-overlay" role="dialog" aria-modal="true" aria-label="Object detail dialog" hidden>
       <div class="morph-scrim"></div>
       <div class="morph-photo-ghost" aria-hidden="true"></div>
-      <div class="morph-shell"></div>
+      <div class="morph-shell" data-lenis-prevent></div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

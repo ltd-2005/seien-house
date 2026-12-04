@@ -64,30 +64,84 @@ export function initSmoothScroll(): void {
 }
 
 let scrollLockDepth = 0;
+let lockedScrollY = 0;
+
+const LOCKED_SCROLL_KEYS = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  ' ',
+]);
+
+function findScrollableOverlayContainer(target: EventTarget | null): HTMLElement | null {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== document.body && node !== document.documentElement) {
+    if (
+      node.matches('.morph-shell, .drawer-sheet, .search-results-list') &&
+      node.scrollHeight > node.clientHeight + 1
+    ) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function preventLockedWheel(e: WheelEvent): void {
+  if (scrollLockDepth <= 0 || e.ctrlKey) return;
+  const scroller = findScrollableOverlayContainer(e.target);
+  if (scroller) {
+    const atTop = scroller.scrollTop <= 0 && e.deltaY < 0;
+    const atBottom =
+      scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 && e.deltaY > 0;
+    if (!atTop && !atBottom) return;
+  }
+  if (e.cancelable) e.preventDefault();
+}
+
+function preventLockedTouch(e: TouchEvent): void {
+  if (scrollLockDepth <= 0) return;
+  if (findScrollableOverlayContainer(e.target)) return;
+  if (e.cancelable) e.preventDefault();
+}
+
+function preventLockedKeys(e: KeyboardEvent): void {
+  if (scrollLockDepth <= 0 || !LOCKED_SCROLL_KEYS.has(e.key)) return;
+  const target = e.target as HTMLElement | null;
+  if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (e.key === ' ' && target?.closest('button, a')) return;
+  if (findScrollableOverlayContainer(target)) return;
+  e.preventDefault();
+}
+
+function keepLockedScrollPosition(): void {
+  if (scrollLockDepth <= 0) return;
+  if (Math.abs(window.scrollY - lockedScrollY) > 0.5) {
+    window.scrollTo(0, lockedScrollY);
+  }
+}
 
 export function stopScroll(): void {
   scrollLockDepth += 1;
   if (scrollLockDepth > 1) return;
   lenisInstance?.stop();
-  const beforeWidth = document.documentElement.clientWidth;
-  document.documentElement.style.overflow = 'hidden';
-  document.body.style.overflow = 'hidden';
-  const shift = document.documentElement.clientWidth - beforeWidth;
-  if (shift > 0) {
-    document.body.style.paddingRight = `${shift}px`;
-    const header = document.getElementById('site-header');
-    if (header) header.style.paddingRight = `${shift}px`;
-  }
+  lockedScrollY = window.scrollY;
+  window.addEventListener('wheel', preventLockedWheel, { passive: false, capture: true });
+  window.addEventListener('touchmove', preventLockedTouch, { passive: false, capture: true });
+  window.addEventListener('keydown', preventLockedKeys, { capture: true });
+  window.addEventListener('scroll', keepLockedScrollPosition, { passive: true });
 }
 
 export function startScroll(): void {
   if (scrollLockDepth > 0) scrollLockDepth -= 1;
   if (scrollLockDepth > 0) return;
-  document.documentElement.style.overflow = '';
-  document.body.style.overflow = '';
-  document.body.style.paddingRight = '';
-  const header = document.getElementById('site-header');
-  if (header) header.style.paddingRight = '';
+  window.removeEventListener('wheel', preventLockedWheel, true);
+  window.removeEventListener('touchmove', preventLockedTouch, true);
+  window.removeEventListener('keydown', preventLockedKeys, true);
+  window.removeEventListener('scroll', keepLockedScrollPosition);
   lenisInstance?.start();
 }
 
@@ -97,6 +151,7 @@ export function scrollToTopInstant(): void {
   const progressBar = document.getElementById('scroll-progress');
   if (progressBar) progressBar.style.transform = 'scaleX(0)';
 
+  lockedScrollY = 0;
   window.scrollTo(0, 0);
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
@@ -358,43 +413,15 @@ export function bindPointerInteractions(root: ParentNode): () => void {
     });
   });
 
-  // Mouse-reactive botanical spotlight + gentle 3D lift on editorial fact tiles, cards & yard links
+  // Mouse-reactive botanical spotlight on editorial fact tiles, cards & yard links
   root.querySelectorAll<HTMLElement>('.fact-tile, .gathering-card, .yard-mini-card').forEach((tile) => {
     const onMove = (e: PointerEvent) => {
       const r = tile.getBoundingClientRect();
-      const px = e.clientX - r.left;
-      const py = e.clientY - r.top;
-      tile.style.setProperty('--mx', `${px.toFixed(0)}px`);
-      tile.style.setProperty('--my', `${py.toFixed(0)}px`);
-      const dx = px / Math.max(1, r.width) - 0.5;
-      const dy = py / Math.max(1, r.height) - 0.5;
-      gsap.to(tile, {
-        rotateY: dx * 4.4,
-        rotateX: -dy * 3.8,
-        y: -4,
-        transformPerspective: 960,
-        duration: 0.34,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-    };
-    const onLeave = () => {
-      gsap.to(tile, {
-        rotateY: 0,
-        rotateX: 0,
-        y: 0,
-        duration: 0.6,
-        ease: 'expo.out',
-        overwrite: 'auto',
-        clearProps: 'transform',
-      });
+      tile.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+      tile.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
     };
     tile.addEventListener('pointermove', onMove, { passive: true });
-    tile.addEventListener('pointerleave', onLeave);
-    cleanups.push(() => {
-      tile.removeEventListener('pointermove', onMove);
-      tile.removeEventListener('pointerleave', onLeave);
-    });
+    cleanups.push(() => tile.removeEventListener('pointermove', onMove));
   });
 
   return () => cleanups.forEach((fn) => fn());

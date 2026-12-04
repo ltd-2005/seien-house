@@ -16,8 +16,7 @@ export interface MorphDialogPayload {
 }
 
 let isOpen = false;
-let isAnimating = false;
-let activeOrigin: HTMLElement | null = null;
+let isClosing = false;
 let lastFocus: HTMLElement | null = null;
 let pointerCleanup: (() => void) | null = null;
 
@@ -47,21 +46,20 @@ export function initMorphDialog(): void {
   });
 }
 
-export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPayload): void {
+export function openMorphDialog(_originEl: HTMLElement, payload: MorphDialogPayload): void {
   const { overlay, scrim, shell, ghost } = getEls();
-  if (!overlay || !scrim || !shell || !ghost || isAnimating) return;
+  if (!overlay || !scrim || !shell || !ghost || (isOpen && !isClosing)) return;
 
-  isAnimating = true;
+  gsap.killTweensOf([scrim, shell, ghost]);
+  if (ghost) ghost.style.display = 'none';
+
+  const wasAlreadyOpen = isOpen;
+  isClosing = false;
   isOpen = true;
-  activeOrigin = originEl;
   lastFocus = document.activeElement as HTMLElement | null;
 
-  const originRect = originEl.getBoundingClientRect();
-  const originPhoto = originEl.querySelector<HTMLElement>('.ph');
-  const originPhotoRect = originPhoto ? originPhoto.getBoundingClientRect() : null;
-
   resetCursor();
-  stopScroll();
+  if (!wasAlreadyOpen) stopScroll();
 
   // Render expanded dialog content
   shell.innerHTML = `
@@ -76,7 +74,7 @@ export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPaylo
     <div class="morph-shell__grid${payload.photo ? '' : ' morph-shell__grid--single'}">
       ${
         payload.photo
-          ? `<div class="morph-shell__media" data-morph-media>${renderPlaceholder(payload.photo, { showCaption: true })}</div>`
+          ? `<div class="morph-shell__media" data-morph-media>${renderPlaceholder(payload.photo, { showCaption: true, eager: true })}</div>`
           : ''
       }
       <div class="morph-shell__body">
@@ -116,11 +114,11 @@ export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPaylo
           ${
             payload.primaryCta
               ? payload.primaryCta.href
-                ? `<a href="${payload.primaryCta.href}" data-link class="cta-pill" data-morph-primary data-magnetic>
+                ? `<a href="${payload.primaryCta.href}" data-link class="cta-pill" data-morph-primary>
                     <span class="cta-pill__bg"></span>
                     <span class="cta-pill__text">${escapeHtml(payload.primaryCta.label)}</span>
                   </a>`
-                : `<button type="button" class="cta-pill" data-morph-primary data-magnetic>
+                : `<button type="button" class="cta-pill" data-morph-primary>
                     <span class="cta-pill__bg"></span>
                     <span class="cta-pill__text">${escapeHtml(payload.primaryCta.label)}</span>
                   </button>`
@@ -162,127 +160,51 @@ export function openMorphDialog(originEl: HTMLElement, payload: MorphDialogPaylo
   pointerCleanup?.();
   pointerCleanup = bindPointerInteractions(shell);
 
-  // Reveal overlay at target layout to measure exact destination bounds
   overlay.hidden = false;
-  gsap.set(shell, { clearProps: 'transform,opacity' });
-  const targetRect = shell.getBoundingClientRect();
-  const targetMedia = shell.querySelector<HTMLElement>('[data-morph-media] .ph');
-  const targetPhotoRect = targetMedia ? targetMedia.getBoundingClientRect() : null;
-  const staggerEls = shell.querySelectorAll<HTMLElement>('.morph-stagger, .morph-shell__head');
+  shell.scrollTop = 0;
 
   if (prefersReduced()) {
-    gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.14 });
-    gsap.fromTo(
-      shell,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: 0.16,
-        onComplete: () => {
-          isAnimating = false;
-          shell.querySelector<HTMLElement>('[data-morph-close]')?.focus({ preventScroll: true });
-        },
-      }
-    );
+    gsap.set([scrim, shell], { clearProps: 'transform,opacity' });
+    shell.querySelector<HTMLElement>('[data-morph-close]')?.focus({ preventScroll: true });
     return;
   }
 
-  // Visually detach origin card from grid so it feels like the card itself expanded
-  originEl.style.visibility = 'hidden';
-
-  const dx = originRect.left - targetRect.left;
-  const dy = originRect.top - targetRect.top;
-  const sx = Math.max(0.18, originRect.width / Math.max(1, targetRect.width));
-  const sy = Math.max(0.18, originRect.height / Math.max(1, targetRect.height));
-
-  // Optional shared-element photo morph ghost
-  let usePhotoGhost = false;
-  if (payload.photo && originPhotoRect && targetPhotoRect && targetMedia) {
-    usePhotoGhost = true;
-    ghost.innerHTML = renderPlaceholder(payload.photo, { showCaption: false });
-    ghost.style.display = 'block';
-    gsap.set(ghost, {
-      left: originPhotoRect.left,
-      top: originPhotoRect.top,
-      width: originPhotoRect.width,
-      height: originPhotoRect.height,
-      x: 0,
-      y: 0,
-      scaleX: 1,
-      scaleY: 1,
-      opacity: 1,
-      transformOrigin: '0 0',
-    });
-    gsap.set(targetMedia, { opacity: 0 });
-  } else {
-    ghost.style.display = 'none';
-  }
-
+  const staggerEls = shell.querySelectorAll<HTMLElement>('.morph-stagger, .morph-shell__head, [data-morph-media]');
   gsap.set(scrim, { opacity: 0 });
-  gsap.set(shell, {
-    transformOrigin: '0 0',
-    x: dx,
-    y: dy,
-    scaleX: sx,
-    scaleY: sy,
-    opacity: 0.92,
-  });
-  gsap.set(staggerEls, { opacity: 0, y: 16 });
+  gsap.set(shell, { opacity: 0, y: 16, scale: 0.97, transformOrigin: '50% 50%' });
+  gsap.set(staggerEls, { opacity: 0, y: 8 });
 
   const tl = gsap.timeline({
     onComplete: () => {
-      if (usePhotoGhost && targetMedia) {
-        gsap.set(targetMedia, { opacity: 1 });
-        ghost.style.display = 'none';
-      }
       gsap.set(shell, { clearProps: 'transform' });
-      isAnimating = false;
       shell.querySelector<HTMLElement>('[data-morph-close]')?.focus({ preventScroll: true });
     },
   });
 
-  tl.to(scrim, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0)
+  tl.to(scrim, { opacity: 1, duration: 0.32, ease: 'power2.out' }, 0)
     .to(
       shell,
       {
-        x: 0,
-        y: 0,
-        scaleX: 1,
-        scaleY: 1,
         opacity: 1,
-        duration: 0.56,
+        y: 0,
+        scale: 1,
+        duration: 0.42,
         ease: 'expo.out',
       },
       0
-    );
-
-  if (usePhotoGhost && originPhotoRect && targetPhotoRect) {
-    tl.to(
-      ghost,
+    )
+    .to(
+      staggerEls,
       {
-        left: targetPhotoRect.left,
-        top: targetPhotoRect.top,
-        width: targetPhotoRect.width,
-        height: targetPhotoRect.height,
-        duration: 0.54,
-        ease: 'expo.out',
+        opacity: 1,
+        y: 0,
+        duration: 0.36,
+        stagger: 0.028,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
       },
-      0
+      0.06
     );
-  }
-
-  tl.to(
-    staggerEls,
-    {
-      opacity: 1,
-      y: 0,
-      duration: 0.44,
-      stagger: 0.045,
-      ease: 'expo.out',
-      clearProps: 'transform,opacity',
-    },
-    0.16
-  );
 }
 
 export function closeMorphDialog(opts?: { instant?: boolean; keepScrollLocked?: boolean }): void {
@@ -292,51 +214,39 @@ export function closeMorphDialog(opts?: { instant?: boolean; keepScrollLocked?: 
   const finish = () => {
     overlay.hidden = true;
     ghost.style.display = 'none';
-    if (activeOrigin) activeOrigin.style.visibility = '';
+    gsap.set([scrim, shell], { clearProps: 'transform,opacity' });
     pointerCleanup?.();
     pointerCleanup = null;
     isOpen = false;
-    isAnimating = false;
+    isClosing = false;
     if (!opts?.keepScrollLocked) {
       startScroll();
       lastFocus?.focus({ preventScroll: true });
     }
-    activeOrigin = null;
   };
 
-  if (opts?.instant || prefersReduced() || !activeOrigin || !document.body.contains(activeOrigin)) {
+  if (opts?.instant || prefersReduced()) {
     gsap.killTweensOf([scrim, shell, ghost]);
     finish();
     return;
   }
 
-  if (isAnimating) return;
-  isAnimating = true;
+  if (isClosing) return;
+  isClosing = true;
 
-  const targetRect = shell.getBoundingClientRect();
-  const originRect = activeOrigin.getBoundingClientRect();
-  const dx = originRect.left - targetRect.left;
-  const dy = originRect.top - targetRect.top;
-  const sx = Math.max(0.18, originRect.width / Math.max(1, targetRect.width));
-  const sy = Math.max(0.18, originRect.height / Math.max(1, targetRect.height));
-
-  const staggerEls = shell.querySelectorAll<HTMLElement>('.morph-stagger, .morph-shell__head');
+  const staggerEls = shell.querySelectorAll<HTMLElement>('.morph-stagger, .morph-shell__head, [data-morph-media]');
+  gsap.killTweensOf([scrim, shell, ghost, ...Array.from(staggerEls)]);
 
   const tl = gsap.timeline({ onComplete: finish });
-  tl.to(staggerEls, { opacity: 0, y: 8, duration: 0.16, ease: 'power2.in' }, 0)
-    .to(
-      shell,
-      {
-        transformOrigin: '0 0',
-        x: dx,
-        y: dy,
-        scaleX: sx,
-        scaleY: sy,
-        opacity: 0.35,
-        duration: 0.42,
-        ease: 'power3.inOut',
-      },
-      0.06
-    )
-    .to(scrim, { opacity: 0, duration: 0.34, ease: 'power2.inOut' }, 0.1);
+  tl.to(
+    shell,
+    {
+      opacity: 0,
+      y: 12,
+      scale: 0.975,
+      duration: 0.24,
+      ease: 'power2.inOut',
+    },
+    0
+  ).to(scrim, { opacity: 0, duration: 0.24, ease: 'power2.inOut' }, 0);
 }
