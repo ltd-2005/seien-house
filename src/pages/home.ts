@@ -13,7 +13,7 @@ import {
   photoUrl,
   renderPlaceholder,
 } from '../data';
-import '../styles/shoji.css';
+import '../styles/courtyard-hero.css';
 import { openMorphDialog } from '../morphDialog';
 import { prefersReduced } from '../motion';
 import type { PageModule } from '../router';
@@ -31,16 +31,16 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       const firstCraft = CRAFTS[0];
 
       return `
-        <section class="shoji" id="hero-stage" aria-labelledby="shoji-title">
-          <img class="shoji__view" src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite water basin beside sunlit moss and a cedar wall." fetchpriority="high" />
-          <div class="shoji__paper">
-            <p>Kurotani Bay · Courtyard Teahouse</p>
-            <h1 id="shoji-title">SEIEN<span lang="ja">静園</span></h1>
-          </div>
-          <div class="shoji__tools">
-            <label>Slide screen <input type="range" min="0" max="100" value="0" /></label>
-            <a href="/#yards" data-link>Explore the courtyards ↗</a>
-            <button type="button" id="btn-open-film">Watch the film</button>
+        <section class="court-hero" id="hero-stage" aria-labelledby="court-title">
+          <div class="court-stage">
+            <h1 id="court-title">Three quiet<br>courtyards.<br><em>One bay.</em></h1>
+            <div class="court-caption">Seien 静園<br>Kurotani Bay · Courtyard Teahouse</div>
+            <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"></div>
+            <div class="court-panel" inert>
+              <h2>Step inside.<br><em>Stay awhile.</em></h2>
+              <div><a href="/#yards" data-link>Explore the courtyards ↗</a>
+              <button type="button" id="btn-open-film">Watch the film ↗</button></div>
+            </div>
           </div>
         </section>
 
@@ -712,26 +712,24 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
     mount: (root: HTMLElement) => {
       const cleanups: (() => void)[] = [];
 
-      const stage = root.querySelector<HTMLElement>('.shoji');
-      const slider = stage?.querySelector<HTMLInputElement>('input');
-      if (stage && slider) {
-        const setOpening = (value: number) => {
-          slider.value = String(Math.round(value));
-          stage.style.setProperty('--slide', `-${value * 0.75}%`);
-        };
-        const slide = () => setOpening(slider.valueAsNumber);
-        const follow = (event: PointerEvent) => {
-          if (event.pointerType !== 'mouse' || prefersReduced() ||
-              (event.target instanceof Element && event.target.closest('.shoji__tools'))) return;
-          const bounds = stage.getBoundingClientRect();
-          setOpening(100 * Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)));
-        };
-        stage.addEventListener('pointermove', follow);
-        slider.addEventListener('input', slide);
-        cleanups.push(() => {
-          stage.removeEventListener('pointermove', follow);
-          slider.removeEventListener('input', slide);
-        });
+      const hero = root.querySelector<HTMLElement>('.court-hero');
+      const panel = hero?.querySelector<HTMLElement>('.court-panel');
+      if (hero && panel) {
+        const media = gsap.matchMedia();
+        media.add('(prefers-reduced-motion: no-preference)', () => {
+          const reveal = gsap.timeline({
+            scrollTrigger: {
+              trigger: hero, start: 'top top', end: 'bottom bottom', scrub: true,
+              onUpdate: (state) => { panel.inert = state.progress < 0.72; },
+            },
+            defaults: { ease: 'power1.inOut' },
+          });
+          reveal.to('.court-photo', { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1 })
+            .fromTo(panel, { yPercent: -102 }, { yPercent: 0, duration: 1 })
+            .to({}, { duration: 0.22 });
+        }, hero);
+        media.add('(prefers-reduced-motion: reduce)', () => { panel.inert = false; });
+        cleanups.push(() => media.revert());
       }
 
       // Film modal button
