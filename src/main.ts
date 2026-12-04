@@ -110,6 +110,7 @@ function closeOverlay(id?: string, instant = false): void {
 }
 
 function preloadAllPhotos(): void {
+  if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) return;
   const run = () => {
     const seen = new Set<string>();
     Object.keys(READY_PHOTOS).forEach((code) => {

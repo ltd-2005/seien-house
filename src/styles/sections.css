@@ -1782,3 +1782,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 767px) {
+  .band, .h-gallery-pin, .wse-pin { padding-block: clamp(2.5rem, 9vw, 4rem); }
+  .wse-pin { height: auto; overflow: visible; }
+  .sec-stack, .sec-bar { margin-bottom: 1.5rem; }
+  .yards-asymmetric { gap: 2rem; }
+  .map-explorer > *, .craft-grid > *, .detail-hero-grid > *, .enquiry-grid > * { min-width: 0; }
+  .mat-panel { min-height: 0; gap: .75rem; padding: 1rem; }
+  .mat-panel:not(.is-open) .mat-panel__detail { display: none; }
+  .ritual-card { will-change: auto; }
+  .chapter-nav { position: static; }
+  .chapter-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .chapter-nav__inner { padding-block: 0; }
+  .h-gallery-track { overscroll-behavior-x: contain; }
+  .h-gallery-meter .h-gallery-bar, #h-gallery-counter { display: none; }
+  .header-tools button, .map-switch-row button { min-height: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem); }
+}

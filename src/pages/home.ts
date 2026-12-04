@@ -343,7 +343,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                             <span class="craft-split-pill__in">
                               ${
                                 pillPhoto
-                                  ? `<img src="${pillPhoto}" alt="" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
+                                  ? `<img src="${pillPhoto}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                                   : ''
                               }
                             </span>
@@ -370,14 +370,14 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 <div class="wse-layer wse-layer--a" id="wse-layer-a">
                   ${
                     photoUrl('WSE-A')
-                      ? `<img src="${photoUrl('WSE-A')}" alt="Cast-iron roaster at Seien Kawabata" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
+                      ? `<img src="${photoUrl('WSE-A')}" alt="Cast-iron roaster at Seien Kawabata" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                       : ''
                   }
                 </div>
                 <div class="wse-layer wse-layer--b" id="wse-layer-b">
                   ${
                     photoUrl('WSE-B')
-                      ? `<img src="${photoUrl('WSE-B')}" alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
+                      ? `<img src="${photoUrl('WSE-B')}" alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                       : ''
                   }
                 </div>
@@ -511,7 +511,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                   >
                     ${
                       matSrc
-                        ? `<img class="mat-panel__bg" src="${matSrc}" alt="${escapeHtml(m.name)} material texture" loading="eager" decoding="async" />`
+                        ? `<img class="mat-panel__bg" src="${matSrc}" alt="${escapeHtml(m.name)} material texture" loading="lazy" decoding="async" />`
                         : ''
                     }
                     <span class="mat-panel__scrim" aria-hidden="true"></span>
@@ -716,7 +716,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       const panel = hero?.querySelector<HTMLElement>('.court-panel');
       if (hero && panel) {
         const media = gsap.matchMedia();
-        media.add('(prefers-reduced-motion: no-preference)', () => {
+        media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
           const reveal = gsap.timeline({
             scrollTrigger: {
               trigger: hero, start: 'top top', end: 'bottom bottom', scrub: true,
@@ -728,7 +728,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
             .fromTo(panel, { yPercent: -102 }, { yPercent: 0, duration: 1 })
             .to({}, { duration: 0.22 });
         }, hero);
-        media.add('(prefers-reduced-motion: reduce)', () => { panel.inert = false; });
+        media.add('(max-width: 767px), (prefers-reduced-motion: reduce)', () => { panel.inert = false; });
         cleanups.push(() => media.revert());
       }
 
