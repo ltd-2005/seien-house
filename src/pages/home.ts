@@ -5,7 +5,6 @@ import {
   CRAFTS,
   DRINKS,
   GATHERINGS,
-  HERO_PHOTOS,
   HOUSES,
   JOURNAL,
   MATERIAL_SWATCHES,
@@ -33,7 +32,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
 
       return `
         <section class="shoji" id="hero-stage" aria-labelledby="shoji-title">
-          <img class="shoji__view" src="${photoUrl(HERO_PHOTOS.main.code)}" alt="${escapeHtml(HERO_PHOTOS.main.caption)}" fetchpriority="high" />
+          <img class="shoji__view" src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite water basin beside sunlit moss and a cedar wall." fetchpriority="high" />
           <div class="shoji__paper">
             <p>Kurotani Bay · Courtyard Teahouse</p>
             <h1 id="shoji-title">SEIEN<span lang="ja">静園</span></h1>
