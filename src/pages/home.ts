@@ -719,12 +719,13 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
         media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
           const reveal = gsap.timeline({
             scrollTrigger: {
-              trigger: hero, start: 'top top', end: 'bottom bottom', scrub: true,
+              trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 1,
               onUpdate: (state) => { panel.inert = state.progress < 0.72; },
             },
-            defaults: { ease: 'power1.inOut' },
+            defaults: { ease: 'power2.inOut' },
           });
-          reveal.to('.court-photo', { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1 })
+          reveal.to('.court-photo', { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1 }, 0)
+            .to('.court-photo img', { scale: 1, duration: 1 }, 0)
             .fromTo(panel, { yPercent: -102 }, { yPercent: 0, duration: 1 })
             .to({}, { duration: 0.22 });
         }, hero);
