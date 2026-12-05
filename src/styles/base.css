@@ -1537,3 +1537,6 @@ button,
     scroll-behavior: auto !important;
   }
 }
+
+/* No italic text anywhere on the site */
+*, *::before, *::after { font-style: normal !important; }
