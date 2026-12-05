@@ -1441,6 +1441,9 @@ export function photoUrl(code: string): string | null {
   return rel ? `${BASE_URL}${rel}` : null;
 }
 
+const isPhone = (): boolean =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+
 export function renderPlaceholder(
   slot: PhotoSlot,
   opts?: { className?: string; showCaption?: boolean; interactive?: boolean; cursor?: string; eager?: boolean }
@@ -1451,7 +1454,7 @@ export function renderPlaceholder(
   const showCap = !src && opts?.showCaption !== false;
   const loadAttr = opts?.eager
     ? 'loading="eager" fetchpriority="high" decoding="async"'
-    : 'loading="eager" decoding="async"';
+    : `loading="${isPhone() ? 'lazy' : 'eager'}" decoding="async"`;
 
   return `
     <figure class="ph${src ? ' ph--photo' : ''}${cls}" style="--r:${slot.ratio};--a:${slot.tints[0]};--b:${slot.tints[1]};"${cursorAttr}>

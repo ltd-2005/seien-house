@@ -317,7 +317,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 </div>
               </div>
 
-              <div class="craft-list" id="craft-list">
+              <div class="craft-list" id="craft-list" data-m-collapse="4" data-m-noun="disciplines">
                 ${CRAFTS.map((c, i) => {
                   const words = c.name.split(' ');
                   const splitAt = Math.max(1, Math.ceil(words.length / 2));
@@ -470,7 +470,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
               </div>
             </div>
 
-            <div class="menu-cards-grid" id="menu-cards-grid" data-stagger-group></div>
+            <div class="menu-cards-grid" id="menu-cards-grid" data-stagger-group data-m-collapse="4" data-m-noun="offerings"></div>
           </div>
         </section>
 
@@ -613,7 +613,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 <h3 class="t-h2">Upcoming yard gatherings</h3>
                 <span class="mono-label">Small groups · 4-12 seats</span>
               </div>
-              <div class="gatherings-grid" data-stagger-group>
+              <div class="gatherings-grid" data-stagger-group data-m-collapse="2" data-m-noun="gatherings">
                 ${GATHERINGS.map(
                   (g) => `
                     <article class="gathering-card" data-stagger-item>

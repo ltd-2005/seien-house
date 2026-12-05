@@ -1,0 +1,124 @@
+/* ==========================================================================
+   PHONE LAYER (max-width: 767px). Desktop and tablet are untouched.
+   Goals: shorter scroll, 44px tap targets, no heavy always-on effects.
+   ========================================================================== */
+
+/* "Show all" buttons and footer accordions are phone-only */
+.m-more { display: none; }
+
+@media (max-width: 767px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: clip; }
+  img, video, svg { max-width: 100%; }
+
+  /* Cheaper compositing: no full-screen noise layer, lighter blur */
+  .grain-layer { display: none; }
+  .site-header.is-frosted { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .ph-glint { display: none; }
+  .ph-in { transition: none; }
+
+  /* Collapsible lists */
+  .m-extra { display: none !important; }
+  .m-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .m-more[hidden] { display: none; }
+
+  /* Tap targets */
+  .tool-pill, .text-arrow-btn, .cta-pill { min-height: 44px; }
+  .chip-strip, .yards-asymmetric, .journal-track { scroll-padding-inline: var(--margin); }
+  .chip-strip { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); scrollbar-width: none; scroll-snap-type: x proximity; }
+  .chip-strip::-webkit-scrollbar { display: none; }
+  .chip-strip .tool-pill { flex: 0 0 auto; }
+  .index-toolbar { gap: 8px; }
+
+  /* Menu: compact list rows instead of full-width photo cards */
+  .menu-cards-grid { gap: 10px; }
+  .menu-index-card {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px;
+    align-items: start;
+  }
+  .menu-index-card .ph { --r: 1 / 1 !important; }
+  .menu-index-card__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .menu-index-card__foot span:last-child { display: none; }
+  .menu-index-card:hover { transform: none; box-shadow: none; }
+
+  /* Yards: swipeable row instead of three tall stacked cards */
+  .yards-asymmetric {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--margin) * -1);
+    padding-inline: var(--margin);
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .yards-asymmetric::-webkit-scrollbar { display: none; }
+  .yard-article { flex: 0 0 84%; scroll-snap-align: start; gap: 12px; }
+  .yard-article .ph { --r: 4 / 3 !important; }
+  .yard-article__head { flex-direction: column; gap: 4px; align-items: flex-start; }
+
+  /* Drinks gallery: align first card with page margin, hide scroll bar */
+  .h-gallery-track { padding-inline: var(--margin); scrollbar-width: none; scroll-padding-inline: var(--margin); }
+  .h-gallery-track::-webkit-scrollbar { display: none; }
+  .drink-slide { width: 72vw; max-width: 320px; }
+
+  /* Rituals: photo first and shorter, drop the extra bullet list */
+  .ritual-card { padding: 14px; gap: 14px; }
+  .ritual-card .card-tilt { order: -1; }
+  .ritual-card .ph { --r: 16 / 10 !important; }
+  .ritual-list { display: none; }
+  .ritual-card__content { gap: 10px; }
+
+  /* Journal: swipe, no prev/next buttons, narrower cards */
+  .carousel-controls { display: none; }
+  .journal-track {
+    grid-auto-columns: minmax(250px, 78vw);
+    gap: 14px;
+    margin-inline: calc(var(--margin) * -1);
+    padding-inline: var(--margin);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .journal-track::-webkit-scrollbar { display: none; }
+  .gatherings-grid { gap: 12px; }
+  .gathering-card__foot { flex-wrap: wrap; gap: 6px; }
+
+  /* Footer: link columns collapse into accordions */
+  .footer-top { gap: 0; }
+  .footer-col:not(.footer-col--lead) { border-top: 1px solid var(--inv-line, rgba(255,255,255,.14)); }
+  .footer-col:not(.footer-col--lead) .footer-col__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+    margin: 0;
+    cursor: pointer;
+  }
+  .footer-col:not(.footer-col--lead) .footer-col__head::after { content: '+'; font-size: 1.3rem; line-height: 1; }
+  .footer-col.is-open .footer-col__head::after { content: '\2212'; }
+  .footer-col:not(.footer-col--lead) ul { display: none; padding-bottom: 14px; }
+  .footer-col.is-open ul { display: block; }
+  .footer-col a { display: inline-block; padding-block: 8px; }
+  .footer-bottom { gap: 14px; }
+  .footer-legal { flex-wrap: wrap; gap: 4px 16px; }
+}
+
+/* Photo index: two-up grid instead of one tall column */
+@media (max-width: 767px) {
+  .catalog-masonry { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
