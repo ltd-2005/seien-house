@@ -719,14 +719,17 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
         media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
           const reveal = gsap.timeline({
             scrollTrigger: {
-              trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 1,
+              trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.8,
               onUpdate: (state) => { panel.inert = state.progress < 0.72; },
             },
-            defaults: { ease: 'power2.inOut' },
+            defaults: { ease: 'none' },
           });
-          reveal.to('.court-photo', { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1 }, 0)
-            .to('.court-photo img', { scale: 1, duration: 1 }, 0)
-            .fromTo(panel, { yPercent: -102 }, { yPercent: 0, duration: 1 })
+          // Photo opens outward from its centred crop to the full frame, then the panel follows.
+          reveal.to('.court-photo', { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1, ease: 'power2.inOut' }, 0)
+            .to('.court-photo img', { scale: 1, objectPosition: '50% center', duration: 1, ease: 'power2.inOut' }, 0)
+            .to('.court-stage h1', { xPercent: -14, autoAlpha: 0, duration: 0.55, ease: 'power1.in' }, 0)
+            .to('.court-caption', { xPercent: 14, autoAlpha: 0, duration: 0.55, ease: 'power1.in' }, 0)
+            .fromTo(panel, { yPercent: -102 }, { yPercent: 0, duration: 1, ease: 'power2.inOut' })
             .to({}, { duration: 0.22 });
         }, hero);
         media.add('(max-width: 767px), (prefers-reduced-motion: reduce)', () => { panel.inert = false; });
