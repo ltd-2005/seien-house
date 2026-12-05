@@ -9,6 +9,7 @@ import '@fontsource/hanken-grotesk/700.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
+import './styles/mobile.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -38,6 +39,7 @@ import {
 import { aboutPage, catalogPage, craftPage, drinkPage, housePage, journalPage } from './pages/details';
 import { homePage } from './pages/home';
 import { closeMorphDialog, initMorphDialog } from './morphDialog';
+import { initMobileUi } from './mobileUi';
 import { AppRouter } from './router';
 
 /* ==========================================================================
@@ -329,6 +331,7 @@ async function boot(): Promise<void> {
   initTheme();
   initSmoothScroll();
   initCustomCursor();
+  initMobileUi();
   initSearch();
   initCityClock();
   initMorphDialog();
