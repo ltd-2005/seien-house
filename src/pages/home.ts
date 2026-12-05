@@ -18,7 +18,7 @@ import { openMorphDialog } from '../morphDialog';
 import { prefersReduced } from '../motion';
 import type { PageModule } from '../router';
 
-export function homePage(openReserve: (yard?: string, experience?: string) => void, openFilm: () => void): PageModule {
+export function homePage(openReserve: (yard?: string, experience?: string) => void, _openFilm: () => void): PageModule {
   return {
     title: 'SEIEN | Courtyard Teahouse',
     description:
@@ -36,11 +36,6 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
             <h1 id="court-title">Three quiet<br>courtyards.<br><em>One bay.</em></h1>
             <div class="court-caption">Seien 静園<br>Kurotani Bay · Courtyard Teahouse</div>
             <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"><div class="court-light" aria-hidden="true"><div class="court-light__spot"><div class="court-light__pin"><div class="court-light__tex"></div><div class="court-light__tex court-light__tex--b"></div></div></div></div></div>
-            <div class="court-panel" inert>
-              <h2>Step inside.<br><em>Stay awhile.</em></h2>
-              <div><a href="/#yards" data-link>Explore the courtyards ↗</a>
-              <button type="button" id="btn-open-film">Watch the film ↗</button></div>
-            </div>
           </div>
         </section>
 
@@ -713,27 +708,23 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       const cleanups: (() => void)[] = [];
 
       const hero = root.querySelector<HTMLElement>('.court-hero');
-      const panel = hero?.querySelector<HTMLElement>('.court-panel');
-      if (hero && panel) {
+      if (hero) {
         const media = gsap.matchMedia();
         media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
           const reveal = gsap.timeline({
             scrollTrigger: {
               trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.8,
-              onUpdate: (state) => { panel.inert = state.progress < 0.72; },
             },
             defaults: { ease: 'none' },
           });
-          // The full-bleed photograph pulls in to a rounded card as it scrolls, type lifts away,
-          // then the next card rises from below to take its place.
+          // The full-bleed photograph pulls in to a rounded card as it scrolls and the type lifts
+          // away; the stage then unpins and the page scrolls on to the next section.
           reveal.to('.court-photo', { clipPath: 'inset(11% 15% 9% 15% round 28px)', duration: 1, ease: 'power3.inOut' }, 0)
             .to('.court-photo img', { scale: 0.86, duration: 1, ease: 'power3.inOut' }, 0)
             .to('.court-stage h1', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
             .to('.court-caption', { yPercent: -30, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
-            .fromTo(panel, { yPercent: 106 }, { yPercent: 0, duration: 1, ease: 'power3.inOut' }, 0.7)
-            .to({}, { duration: 0.25 });
+            ;
         }, hero);
-        media.add('(max-width: 767px), (prefers-reduced-motion: reduce)', () => { panel.inert = false; });
         cleanups.push(() => media.revert());
       }
 
@@ -761,12 +752,6 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
         photo.addEventListener('pointermove', onMove);
         photo.addEventListener('pointerleave', onLeave);
         cleanups.push(() => { photo.removeEventListener('pointermove', onMove); photo.removeEventListener('pointerleave', onLeave); cancelAnimationFrame(raf); });
-      }
-
-      // Film modal button
-      const filmBtn = root.querySelector<HTMLButtonElement>('#btn-open-film');
-      if (filmBtn) {
-        filmBtn.addEventListener('click', openFilm);
       }
 
       // 2. Interactive City Map switching
