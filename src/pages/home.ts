@@ -35,7 +35,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           <div class="court-stage">
             <h1 id="court-title">Three quiet<br>courtyards.<br><em>One bay.</em></h1>
             <div class="court-caption">Seien 静園<br>Kurotani Bay · Courtyard Teahouse</div>
-            <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"><div class="court-light" aria-hidden="true"><div class="court-light__spot"><div class="court-light__pin"><div class="court-light__tex"></div><div class="court-light__tex court-light__tex--b"></div></div></div></div></div>
+            <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"><div class="court-light" aria-hidden="true"><div class="court-light__spot"><div class="court-light__pin"><div class="court-light__tex"></div><div class="court-light__tex court-light__tex--b"></div></div></div><div class="court-light__spot court-light__spot--lift"><div class="court-light__pin"><div class="court-light__tex"></div></div></div></div></div>
           </div>
         </section>
 
@@ -731,14 +731,14 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       // Dappled light follows the pointer over the hero photograph (fine pointers only).
       const photo = hero?.querySelector<HTMLElement>('.court-photo');
       const light = photo?.querySelector<HTMLElement>('.court-light');
-      const spot = light?.querySelector<HTMLElement>('.court-light__spot');
-      const pin = light?.querySelector<HTMLElement>('.court-light__pin');
-      if (photo && light && spot && pin && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) {
+      const spots = light ? Array.from(light.querySelectorAll<HTMLElement>('.court-light__spot')) : [];
+      const pins = light ? Array.from(light.querySelectorAll<HTMLElement>('.court-light__pin')) : [];
+      if (photo && light && spots.length && pins.length && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) {
         let tx = 0, ty = 0, x = 0, y = 0, raf = 0, first = true;
         const tick = () => {
           x += (tx - x) * 0.1; y += (ty - y) * 0.1;
-          spot.style.transform = `translate3d(${x}px,${y}px,0)`;
-          pin.style.transform = `translate3d(${-x}px,${-y}px,0)`;
+          spots.forEach((el) => { el.style.transform = `translate3d(${x}px,${y}px,0)`; });
+          pins.forEach((el) => { el.style.transform = `translate3d(${-x}px,${-y}px,0)`; });
           raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
         };
         const onMove = (e: PointerEvent) => {
