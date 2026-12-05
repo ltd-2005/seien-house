@@ -736,7 +736,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
       if (photo && light && spots.length && pins.length && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) {
         let tx = 0, ty = 0, x = 0, y = 0, raf = 0, first = true;
         const tick = () => {
-          x += (tx - x) * 0.1; y += (ty - y) * 0.1;
+          x += (tx - x) * 0.07; y += (ty - y) * 0.07;
           spots.forEach((el) => { el.style.transform = `translate3d(${x}px,${y}px,0)`; });
           pins.forEach((el) => { el.style.transform = `translate3d(${-x}px,${-y}px,0)`; });
           raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
