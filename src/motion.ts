@@ -581,6 +581,22 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
         const slides = gsap.utils.toArray<HTMLElement>('.drink-slide', hTrack);
         const getDist = () => Math.max(0, hTrack.scrollWidth - window.innerWidth + 48);
 
+        // Edge falloff: slides dim and shrink slightly towards the left/right edges.
+        // Applied at setup and on every refresh (not only while the pin is active), so
+        // the soft edges are already in place before the section scrolls into view
+        // instead of popping in the moment the pin engages.
+        const applyEdgeFalloff = () => {
+          const viewMid = window.innerWidth * 0.5;
+          slides.forEach((slide) => {
+            const rect = slide.getBoundingClientRect();
+            const center = rect.left + rect.width * 0.5;
+            const distNorm = Math.min(1, Math.abs(center - viewMid) / (window.innerWidth * 0.65));
+            slide.style.transform = `scale(${(1 - distNorm * 0.08).toFixed(3)})`;
+            slide.style.opacity = (1 - distNorm * 0.34).toFixed(3);
+          });
+        };
+        applyEdgeFalloff();
+
         gsap.to(hTrack, {
           x: () => -getDist(),
           ease: 'none',
@@ -591,25 +607,25 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
+            onRefresh: applyEdgeFalloff,
             onUpdate: (self) => {
               if (hFill) hFill.style.transform = `scaleX(${self.progress})`;
               if (hCounter && slides.length) {
                 const idx = Math.min(slides.length, Math.max(1, Math.round(self.progress * (slides.length - 1)) + 1));
                 hCounter.textContent = `${String(idx).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
               }
-              const viewMid = window.innerWidth * 0.5;
-              slides.forEach((slide) => {
-                const rect = slide.getBoundingClientRect();
-                const center = rect.left + rect.width * 0.5;
-                const distNorm = Math.min(1, Math.abs(center - viewMid) / (window.innerWidth * 0.65));
-                const scale = 1 - distNorm * 0.08;
-                const opacity = 1 - distNorm * 0.34;
-                slide.style.transform = `scale(${scale.toFixed(3)})`;
-                slide.style.opacity = opacity.toFixed(3);
-              });
+              applyEdgeFalloff();
             },
           },
         });
+
+        // Leaving the desktop layout (e.g. resizing to phone): drop the inline falloff.
+        return () => {
+          slides.forEach((slide) => {
+            slide.style.transform = '';
+            slide.style.opacity = '';
+          });
+        };
       });
     }
 
