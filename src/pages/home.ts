@@ -35,7 +35,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           <div class="court-stage">
             <h1 id="court-title">Three quiet<br>courtyards.<br><em>One bay.</em></h1>
             <div class="court-caption">Seien 静園<br>Kurotani Bay · Courtyard Teahouse</div>
-            <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"></div>
+            <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"><div class="court-light" aria-hidden="true"><div class="court-light__spot"><div class="court-light__pin"><div class="court-light__tex"></div><div class="court-light__tex court-light__tex--b"></div></div></div></div></div>
             <div class="court-panel" inert>
               <h2>Step inside.<br><em>Stay awhile.</em></h2>
               <div><a href="/#yards" data-link>Explore the courtyards ↗</a>
@@ -724,16 +724,43 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
             },
             defaults: { ease: 'none' },
           });
-          // Photo opens outward from its centred crop to the full frame, then the panel follows.
-          reveal.to('.court-photo', { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1, ease: 'power2.inOut' }, 0)
-            .to('.court-photo img', { scale: 1, objectPosition: '50% center', duration: 1, ease: 'power2.inOut' }, 0)
-            .to('.court-stage h1', { xPercent: -14, autoAlpha: 0, duration: 0.55, ease: 'power1.in' }, 0)
-            .to('.court-caption', { xPercent: 14, autoAlpha: 0, duration: 0.55, ease: 'power1.in' }, 0)
-            .fromTo(panel, { yPercent: -102 }, { yPercent: 0, duration: 1, ease: 'power2.inOut' })
-            .to({}, { duration: 0.22 });
+          // The full-bleed photograph pulls in to a rounded card as it scrolls, type lifts away,
+          // then the next card rises from below to take its place.
+          reveal.to('.court-photo', { clipPath: 'inset(11% 15% 9% 15% round 28px)', duration: 1, ease: 'power3.inOut' }, 0)
+            .to('.court-photo img', { scale: 0.86, duration: 1, ease: 'power3.inOut' }, 0)
+            .to('.court-stage h1', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
+            .to('.court-caption', { yPercent: -30, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
+            .fromTo(panel, { yPercent: 106 }, { yPercent: 0, duration: 1, ease: 'power3.inOut' }, 0.7)
+            .to({}, { duration: 0.25 });
         }, hero);
         media.add('(max-width: 767px), (prefers-reduced-motion: reduce)', () => { panel.inert = false; });
         cleanups.push(() => media.revert());
+      }
+
+      // Dappled light follows the pointer over the hero photograph (fine pointers only).
+      const photo = hero?.querySelector<HTMLElement>('.court-photo');
+      const light = photo?.querySelector<HTMLElement>('.court-light');
+      const spot = light?.querySelector<HTMLElement>('.court-light__spot');
+      const pin = light?.querySelector<HTMLElement>('.court-light__pin');
+      if (photo && light && spot && pin && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) {
+        let tx = 0, ty = 0, x = 0, y = 0, raf = 0, first = true;
+        const tick = () => {
+          x += (tx - x) * 0.1; y += (ty - y) * 0.1;
+          spot.style.transform = `translate3d(${x}px,${y}px,0)`;
+          pin.style.transform = `translate3d(${-x}px,${-y}px,0)`;
+          raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
+        };
+        const onMove = (e: PointerEvent) => {
+          const r = photo.getBoundingClientRect();
+          tx = e.clientX - r.left; ty = e.clientY - r.top;
+          if (first) { x = tx; y = ty; first = false; }
+          light.classList.add('is-on');
+          if (!raf) raf = requestAnimationFrame(tick);
+        };
+        const onLeave = () => light.classList.remove('is-on');
+        photo.addEventListener('pointermove', onMove);
+        photo.addEventListener('pointerleave', onLeave);
+        cleanups.push(() => { photo.removeEventListener('pointermove', onMove); photo.removeEventListener('pointerleave', onLeave); cancelAnimationFrame(raf); });
       }
 
       // Film modal button
