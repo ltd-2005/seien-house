@@ -1367,7 +1367,7 @@ export const READY_PHOTOS: Record<string, string> = {
   S16: 'photos/S16.webp',
   S17: 'photos/S17.webp',
   S18: 'photos/S18.webp',
-  S19: 'photos/S23.webp',
+  S19: 'photos/S19.webp',
   S20: 'photos/S20.webp',
   S21: 'photos/S21.webp',
   S22: 'photos/S22.webp',
