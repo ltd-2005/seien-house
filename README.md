@@ -2,7 +2,7 @@
 
 > Three quiet architectural courtyards in Kurotani Bay built for flannel-drip coffee, stone-milled Uji tea, seasonal wagashi, and unhurried conversation.
 
-**Live Site:** [https://ltd2005the1st-source.github.io/seien-house/](https://ltd2005the1st-source.github.io/seien-house/)
+**Live Site:** [https://ltd-2005.github.io/seien-house/](https://ltd-2005.github.io/seien-house/)
 
 ![SEIEN Kurotani Bay Courtyard](./public/og-image.jpg)
 
