@@ -585,11 +585,20 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
         // Applied at setup and on every refresh (not only while the pin is active), so
         // the soft edges are already in place before the section scrolls into view
         // instead of popping in the moment the pin engages.
-        const applyEdgeFalloff = () => {
+        // Slide centres are measured once per refresh (offset* is layout-relative to the track);
+        // during scroll only the track's current x is read, so no layout is forced per frame.
+        let centres: number[] = [];
+        let trackLeft = 0;
+        const measure = () => {
+          centres = slides.map((slide) => slide.offsetLeft + slide.offsetWidth * 0.5);
+          trackLeft = hTrack.getBoundingClientRect().left - ((gsap.getProperty(hTrack, 'x') as number) || 0);
+        };
+        const applyEdgeFalloff = (measureFirst = false) => {
+          if (measureFirst || centres.length !== slides.length) measure();
           const viewMid = window.innerWidth * 0.5;
-          slides.forEach((slide) => {
-            const rect = slide.getBoundingClientRect();
-            const center = rect.left + rect.width * 0.5;
+          const trackX = (gsap.getProperty(hTrack, 'x') as number) || 0;
+          slides.forEach((slide, i) => {
+            const center = trackLeft + trackX + centres[i];
             const distNorm = Math.min(1, Math.abs(center - viewMid) / (window.innerWidth * 0.65));
             slide.style.transform = `scale(${(1 - distNorm * 0.08).toFixed(3)})`;
             slide.style.opacity = (1 - distNorm * 0.34).toFixed(3);
@@ -607,7 +616,7 @@ export function mountStandardReveals(root: HTMLElement): gsap.Context {
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
-            onRefresh: applyEdgeFalloff,
+            onRefresh: () => applyEdgeFalloff(true),
             onUpdate: (self) => {
               if (hFill) hFill.style.transform = `scaleX(${self.progress})`;
               if (hCounter && slides.length) {
