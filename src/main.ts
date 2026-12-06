@@ -111,25 +111,92 @@ function closeOverlay(id?: string, instant = false): void {
   ).to(scrim, { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0);
 }
 
+/* Loading ahead: photos arrive before the scroll does.
+   1. Lazy images within two screens are switched to eager and decoded.
+   2. After window load, every other photo is fetched nearest-first, 3 at a time.
+   Save-Data / 2G only gets the near-screen part. */
 function preloadAllPhotos(): void {
-  if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) return;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+    .connection;
+  const slowNet = !!conn?.saveData || /2g/.test(conn?.effectiveType || '');
+  const fetched = new WeakMap<HTMLImageElement, Promise<void>>();
+  const settle = (img: HTMLImageElement): Promise<void> =>
+    new Promise((res) => {
+      const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res());
+      if (img.complete) done();
+      else {
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', () => res(), { once: true });
+      }
+    });
+  const fetchNow = (img: HTMLImageElement): Promise<void> => {
+    let p = fetched.get(img);
+    if (!p) {
+      img.loading = 'eager';
+      p = settle(img);
+      fetched.set(img, p);
+    }
+    return p;
+  };
+
+  const near = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        near.unobserve(e.target);
+        void fetchNow(e.target as HTMLImageElement);
+      }),
+    { rootMargin: '200% 0px' }
+  );
+  const watch = () =>
+    document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => near.observe(img));
+  watch();
+  // Pages are rendered by the router, so pick up images added later.
+  new MutationObserver(watch).observe(document.getElementById('app') || document.body, {
+    childList: true,
+    subtree: true,
+  });
+  if (slowNet) return;
+
   const run = () => {
+    const mid = window.innerHeight / 2;
+    const jobs: { d: number; run: () => Promise<void> }[] = [];
+    document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+      const r = img.getBoundingClientRect();
+      jobs.push({ d: Math.abs(r.top + r.height / 2 - mid), run: () => fetchNow(img) });
+    });
+    // Photos that are not in the DOM yet (carousels, dialogs, other pages): warm the cache last.
     const seen = new Set<string>();
     Object.keys(READY_PHOTOS).forEach((code) => {
       const url = photoUrl(code);
       if (!url || seen.has(url)) return;
       seen.add(url);
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
+      jobs.push({
+        d: 1e6,
+        run: () =>
+          new Promise<void>((res) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = img.onerror = () => res();
+            img.src = url;
+          }),
+      });
     });
+    jobs.sort((x, y) => x.d - y.d);
+    const next = (): void => {
+      const j = jobs.shift();
+      if (j) j.run().then(next, next);
+    };
+    for (let k = 0; k < 3; k++) next();
   };
-  const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-  if (typeof ric === 'function') {
-    ric(run);
-  } else {
-    globalThis.setTimeout(run, 300);
-  }
+  const idle = (cb: () => void) => {
+    const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: object) => number })
+      .requestIdleCallback;
+    if (typeof ric === 'function') ric(cb, { timeout: 400 });
+    else globalThis.setTimeout(cb, 50);
+  };
+  if (document.readyState === 'complete') idle(run);
+  else window.addEventListener('load', () => idle(run), { once: true });
 }
 
 /* ==========================================================================

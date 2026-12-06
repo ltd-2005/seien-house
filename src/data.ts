@@ -1461,7 +1461,7 @@ export function renderPlaceholder(
       <div class="ph-in" ${src ? '' : `role="img" aria-label="Photo to come: ${escapeHtml(slot.caption)}"`}>
         ${
           src
-            ? `<img class="ph-img" src="${src}" alt="${escapeHtml(slot.caption)}" ${loadAttr} onload="this.classList.add('is-loaded')" />`
+            ? `<img class="ph-img" src="${src}" alt="${escapeHtml(slot.caption)}" ${loadAttr} onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')" />`
             : ''
         }
         <span class="ph-glint" aria-hidden="true"></span>
