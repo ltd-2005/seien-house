@@ -12,8 +12,16 @@ html {
   font-size: 16px;
   background: var(--bg);
   color: var(--ink);
-  scrollbar-gutter: stable;
+  /* Native page scrollbar is replaced by .site-scrollbar (overlay, takes no layout space) */
+  scrollbar-width: none;
   -webkit-text-size-adjust: 100%;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
@@ -1540,3 +1548,72 @@ button,
 
 /* No italic text anywhere on the site */
 *, *::before, *::after { font-style: normal !important; }
+
+/* ==========================================================================
+   SITE SCROLLBAR (fixed overlay: never affects layout, always visible)
+   ========================================================================== */
+.site-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 2147483000;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border-left: 1px solid var(--line);
+  cursor: default;
+  touch-action: none;
+  transition: background-color 0.3s var(--ease-quiet), opacity 0.3s var(--ease-quiet);
+}
+
+.site-scrollbar__thumb {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  right: 3px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  cursor: grab;
+  will-change: transform;
+  transition: background-color 0.2s var(--ease-quiet), left 0.2s var(--ease-quiet), right 0.2s var(--ease-quiet);
+}
+
+.site-scrollbar:hover .site-scrollbar__thumb,
+.site-scrollbar.is-dragging .site-scrollbar__thumb {
+  background: var(--accent);
+  left: 2px;
+  right: 2px;
+}
+
+.site-scrollbar.is-dragging .site-scrollbar__thumb {
+  cursor: grabbing;
+}
+
+.site-scrollbar.is-idle .site-scrollbar__thumb {
+  opacity: 0.35;
+}
+
+/* Touch devices already use non-layout overlay scrollbars: show a slim, non-interactive indicator */
+@media (pointer: coarse) {
+  .site-scrollbar {
+    width: 6px;
+    background: transparent;
+    border-left: 0;
+    pointer-events: none;
+  }
+  .site-scrollbar__thumb {
+    left: 1px;
+    right: 1px;
+    min-height: 36px;
+    background: color-mix(in srgb, var(--ink) 32%, transparent);
+  }
+}
+
+/* Keep scroll containers inside drawers/dialogs slim so they never look heavy */
+.morph-shell,
+.drawer-sheet,
+.search-results-list {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
+}

@@ -124,6 +124,10 @@ function keepLockedScrollPosition(): void {
   }
 }
 
+export function isScrollLocked(): boolean {
+  return scrollLockDepth > 0;
+}
+
 export function stopScroll(): void {
   scrollLockDepth += 1;
   if (scrollLockDepth > 1) return;

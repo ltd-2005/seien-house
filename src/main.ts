@@ -40,6 +40,7 @@ import { aboutPage, catalogPage, craftPage, drinkPage, housePage, journalPage } 
 import { homePage } from './pages/home';
 import { closeMorphDialog, initMorphDialog } from './morphDialog';
 import { initMobileUi } from './mobileUi';
+import { initScrollbar } from './scrollbar';
 import { AppRouter } from './router';
 
 /* ==========================================================================
@@ -396,6 +397,7 @@ function initCityClock(): void {
    ========================================================================== */
 async function boot(): Promise<void> {
   initTheme();
+  initScrollbar();
   initSmoothScroll();
   initCustomCursor();
   initMobileUi();
