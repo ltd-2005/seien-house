@@ -722,10 +722,17 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           // The full-bleed photograph pulls in to a rounded card as it scrolls and the type lifts
           // away; the stage then unpins and the page scrolls on to the next section.
           reveal.to('.court-photo', { clipPath: 'inset(11% 15% 9% 15% round 28px)', duration: 1, ease: 'power3.inOut' }, 0)
-            .to('.court-photo img', { scale: 0.86, duration: 1, ease: 'power3.inOut' }, 0)
+            // Parallax: the photo starts slightly oversized and low, then drifts up against the clip as it
+            // scales in. Transform-only; the numbers keep the image edge outside the clip at every point.
+            .fromTo('.court-photo img', { scale: 1.1, yPercent: 4 }, { scale: 0.86, yPercent: 0, duration: 1, ease: 'power3.inOut' }, 0)
             .to('.court-stage h1', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
             .to('.court-caption', { yPercent: -30, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
             ;
+          // Exit phase: as the stage scrolls away the photo trails behind it, slower than the page.
+          gsap.to('.court-photo img', {
+            yPercent: 3.5, ease: 'none',
+            scrollTrigger: { trigger: hero, start: 'bottom bottom', end: 'bottom top', scrub: true },
+          });
         }, hero);
         cleanups.push(() => media.revert());
       }
