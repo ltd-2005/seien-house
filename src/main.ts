@@ -651,7 +651,7 @@ async function boot(): Promise<void> {
   bindPointerInteractions(document.getElementById('site-footer') || document);
   initFooterWordmark();
 
-  await playWelcomeIntro(false);
+  await playWelcomeIntro(true);
   ScrollTrigger.refresh();
 }
 
