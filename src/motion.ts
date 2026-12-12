@@ -186,7 +186,7 @@ export function scrollToTarget(target: string | HTMLElement | number): void {
 /* ==========================================================================
    WELCOME NOREN COURTYARD CURTAIN INTRO
    ========================================================================== */
-export function playWelcomeIntro(force = false): Promise<void> {
+export function playWelcomeIntro(_force = false): Promise<void> {
   return new Promise((resolve) => {
     const curtain = document.getElementById('welcome-curtain');
     if (!curtain) {
@@ -194,14 +194,13 @@ export function playWelcomeIntro(force = false): Promise<void> {
       return;
     }
 
-    const seen = !force && sessionStorage.getItem('seien-intro-seen') === '1';
-    if (prefersReduced() || seen) {
+    // The welcome screen plays on every page load, including reloads.
+    if (prefersReduced()) {
       curtain.classList.add('is-done');
       resolve();
       return;
     }
 
-    sessionStorage.setItem('seien-intro-seen', '1');
     curtain.classList.remove('is-done');
     stopScroll();
 

@@ -44,6 +44,11 @@
     <script>
       document.documentElement.classList.add('js');
       try {
+        /* Reloads start at the top so the welcome screen is never bypassed. */
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+      } catch (e) {}
+      try {
         var saved = localStorage.getItem('seien-theme');
         if (saved === 'light' || saved === 'dark') {
           document.documentElement.setAttribute('data-theme', saved);
@@ -57,7 +62,7 @@
     <!-- Fixed ambient paper-stone grain layer -->
     <div class="grain-layer" aria-hidden="true"></div>
 
-    <!-- Welcome Noren Courtyard Threshold Screen (once per session) -->
+    <!-- Welcome Noren Courtyard Threshold Screen (every load) -->
     <div id="welcome-curtain" class="welcome-curtain" aria-hidden="true">
       <div class="welcome-curtain__inner">
         <div class="welcome-curtain__top">
