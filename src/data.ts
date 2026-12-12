@@ -1,3 +1,5 @@
+import { PHOTO_WIDTHS } from './photoManifest';
+
 export interface PhotoSlot {
   code: string;
   label: string;
@@ -1436,13 +1438,78 @@ export const PREP_PHOTOS: Record<string, PhotoSlot> = {
   },
 };
 
-export function photoUrl(code: string): string | null {
-  const rel = READY_PHOTOS[code];
-  return rel ? `${BASE_URL}${rel}` : null;
+/* ---- Photo formats and widths (built by tools/make-photos.py) ---- */
+let useAvif = false;
+/** Resolves once we know whether this browser decodes AVIF. Await it before rendering photos. */
+export const photoFormatReady: Promise<void> =
+  typeof Image === 'undefined'
+    ? Promise.resolve()
+    : new Promise<void>((res) => {
+        const t = new Image();
+        t.onload = () => {
+          useAvif = t.width > 0;
+          res();
+        };
+        t.onerror = () => res();
+        t.src =
+          'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxhQr4=';
+      });
+
+/** True on Save-Data, 2G/3G, a reported downlink under 3 Mbps, or with ?slow in the address. */
+export const slowNet: boolean = (() => {
+  if (typeof navigator === 'undefined') return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } })
+    .connection;
+  const dl = c?.downlink ?? 0;
+  return (
+    !!c?.saveData ||
+    /2g|3g/.test(c?.effectiveType || '') ||
+    (dl > 0 && dl < 3) ||
+    /[?&]slow\b/.test(location.search)
+  );
+})();
+
+/** `sizes` for a frame that is `cssWidth` wide: 2x at most (1x first on slow links), 10% upscale allowed. */
+export function photoSizes(cssWidth: number, sharp = !slowNet): string {
+  const dpr = window.devicePixelRatio || 1;
+  const eff = Math.min(dpr, sharp ? 2 : 1);
+  return `${Math.max(120, Math.round((cssWidth * 0.9 * eff) / dpr))}px`;
 }
 
-const isPhone = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+const stemOf = (rel: string): string => rel.replace(/\.webp$/, '');
+const ext = (): string => (useAvif ? 'avif' : 'webp');
+
+function variant(stem: string, w: number, max: number): string {
+  return `${BASE_URL}${stem}${w === max ? '' : `-${w}`}.${ext()}`;
+}
+
+/** Full-size file for a photo code, in the best format this browser decodes. */
+export function photoUrl(code: string): string | null {
+  const rel = READY_PHOTOS[code];
+  return rel ? `${BASE_URL}${stemOf(rel)}.${ext()}` : null;
+}
+
+/** srcset (w descriptors) for a photo code or a bare stem such as `photos/shoji-courtyard`. */
+export function photoSrcset(codeOrStem: string): string | null {
+  const stem = READY_PHOTOS[codeOrStem] ? stemOf(READY_PHOTOS[codeOrStem]) : codeOrStem;
+  const widths = PHOTO_WIDTHS[stem.replace(/^photos\//, '')];
+  if (!widths) return null;
+  const max = widths[widths.length - 1];
+  return widths.map((w) => `${variant(stem, w, max)} ${w}w`).join(', ');
+}
+
+/** Ready-made attributes for an <img> that shows photo `code`. */
+export function photoImgAttrs(codeOrStem: string, sizes: string): string {
+  const stem = READY_PHOTOS[codeOrStem] ? stemOf(READY_PHOTOS[codeOrStem]) : codeOrStem;
+  const widths = PHOTO_WIDTHS[stem.replace(/^photos\//, '')];
+  const srcset = photoSrcset(codeOrStem);
+  if (!widths || !srcset) return `src="${BASE_URL}${stem}.${ext()}"`;
+  const mid = widths.find((w) => w >= 800) ?? widths[widths.length - 1];
+  return `src="${variant(stem, mid, widths[widths.length - 1])}" srcset="${srcset}" sizes="${sizes}"`;
+}
+
+/* Fallback until the loader measures the frame and writes exact sizes. */
+const PH_SIZES = '(max-width: 767px) 90vw, 40vw';
 
 export function renderPlaceholder(
   slot: PhotoSlot,
@@ -1454,14 +1521,14 @@ export function renderPlaceholder(
   const showCap = !src && opts?.showCaption !== false;
   const loadAttr = opts?.eager
     ? 'loading="eager" fetchpriority="high" decoding="async"'
-    : `loading="${isPhone() ? 'lazy' : 'eager'}" decoding="async"`;
+    : 'loading="lazy" decoding="async"';
 
   return `
     <figure class="ph${src ? ' ph--photo' : ''}${cls}" style="--r:${slot.ratio};--a:${slot.tints[0]};--b:${slot.tints[1]};"${cursorAttr}>
       <div class="ph-in" ${src ? '' : `role="img" aria-label="Photo to come: ${escapeHtml(slot.caption)}"`}>
         ${
           src
-            ? `<img class="ph-img" src="${src}" alt="${escapeHtml(slot.caption)}" ${loadAttr} onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')" />`
+            ? `<img class="ph-img" ${photoImgAttrs(slot.code, PH_SIZES)} alt="${escapeHtml(slot.caption)}" ${loadAttr} onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')" />`
             : ''
         }
         <span class="ph-glint" aria-hidden="true"></span>

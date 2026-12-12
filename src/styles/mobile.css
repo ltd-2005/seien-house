@@ -13,7 +13,6 @@
 
   /* Cheaper compositing: no full-screen noise layer, lighter blur */
   .grain-layer { display: none; }
-  .site-header.is-frosted { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .ph-glint { display: none; }
   .ph-in { transition: none; }
 

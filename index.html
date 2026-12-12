@@ -25,7 +25,22 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111614'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23EBF0ED' stroke-width='2.5'/%3E%3Cline x1='32' y1='14' x2='32' y2='50' stroke='%2357A77F' stroke-width='2.5'/%3E%3C/svg%3E"
     />
-    <link rel="preload" as="image" href="%BASE_URL%photos/shoji-courtyard.webp" type="image/webp" fetchpriority="high" />
+    <script>
+      /* Start the hero photo before the scripts run. Same widths and sizes as the <img> written by the home page. */
+      (function () {
+        var b = '%BASE_URL%', d = window.devicePixelRatio || 1, c = navigator.connection || {};
+        var dl = c.downlink || 0;
+        var slow = !!c.saveData || /2g|3g/.test(c.effectiveType || '') || (dl > 0 && dl < 3) || /[?&]slow\b/.test(location.search);
+        var px = Math.max(120, Math.round((innerWidth * 0.9 * Math.min(d, slow ? 1 : 2)) / d)) + 'px';
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.type = 'image/avif'; l.setAttribute('fetchpriority', 'high');
+        l.setAttribute('imagesrcset', [480, 800, 1200, 1600, 2048].map(function (w) {
+          return b + 'photos/shoji-courtyard' + (w === 2048 ? '' : '-' + w) + '.avif ' + w + 'w';
+        }).join(', '));
+        l.setAttribute('imagesizes', px);
+        document.head.appendChild(l);
+      })();
+    </script>
     <script>
       document.documentElement.classList.add('js');
       try {
