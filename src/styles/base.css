@@ -778,9 +778,7 @@ button,
 }
 
 .site-header.is-frosted {
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
   border-bottom-color: var(--line);
 }
 
@@ -884,7 +882,6 @@ button,
   position: absolute;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(6px);
 }
 
 .drawer-sheet {
@@ -1239,9 +1236,7 @@ button,
   padding: 10px 14px;
   border: 1px solid rgba(235, 240, 237, 0.18);
   border-radius: var(--r-input);
-  background: rgba(11, 16, 14, 0.64);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(11, 16, 14, 0.8);
 }
 
 .footer-clock .mono-label {
@@ -1413,8 +1408,6 @@ button,
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .morph-photo-ghost {

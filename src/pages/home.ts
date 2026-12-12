@@ -10,6 +10,8 @@ import {
   MATERIAL_SWATCHES,
   RITUAL_COLLECTIONS,
   escapeHtml,
+  photoImgAttrs,
+  photoSizes,
   photoUrl,
   renderPlaceholder,
 } from '../data';
@@ -35,7 +37,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
           <div class="court-stage">
             <h1 id="court-title">Three quiet<br>courtyards.<br><em>One bay.</em></h1>
             <div class="court-caption">Seien 静園<br>Kurotani Bay · Courtyard Teahouse</div>
-            <div class="court-photo"><img src="${import.meta.env.BASE_URL}photos/shoji-courtyard.webp" alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high"><div class="court-light" aria-hidden="true"><div class="court-light__spot"><div class="court-light__pin"><div class="court-light__tex"></div><div class="court-light__tex court-light__tex--b"></div></div></div><div class="court-light__spot court-light__spot--lift"><div class="court-light__pin"><div class="court-light__tex"></div></div></div></div></div>
+            <div class="court-photo"><img ${photoImgAttrs('photos/shoji-courtyard', photoSizes(window.innerWidth))} alt="Wet stepping stones lead to a granite basin beneath a maple." fetchpriority="high" decoding="async"><div class="court-light" aria-hidden="true"><div class="court-light__spot"><div class="court-light__pin"><div class="court-light__tex"></div><div class="court-light__tex court-light__tex--b"></div></div></div><div class="court-light__spot court-light__spot--lift"><div class="court-light__pin"><div class="court-light__tex"></div></div></div></div></div>
           </div>
         </section>
 
@@ -76,12 +78,12 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 <div class="map-svg-box">
                   ${
                     photoUrl('MAP-LIGHT')
-                      ? `<img class="map-base-img map-base-img--light" src="${photoUrl('MAP-LIGHT')}" alt="" aria-hidden="true" decoding="async" />`
+                      ? `<img class="map-base-img map-base-img--light" ${photoImgAttrs('MAP-LIGHT', '(max-width: 767px) 160vw, 90vw')} data-theme-img="light" loading="lazy" alt="" aria-hidden="true" decoding="async" />`
                       : ''
                   }
                   ${
                     photoUrl('MAP-DARK')
-                      ? `<img class="map-base-img map-base-img--dark" src="${photoUrl('MAP-DARK')}" alt="" aria-hidden="true" decoding="async" />`
+                      ? `<img class="map-base-img map-base-img--dark" ${photoImgAttrs('MAP-DARK', '(max-width: 767px) 160vw, 90vw')} data-theme-img="dark" loading="lazy" alt="" aria-hidden="true" decoding="async" />`
                       : ''
                   }
                   <svg class="city-svg" viewBox="0 0 820 420" role="img" aria-label="Google Maps-style architectural map of Kurotani Bay showing Kawabata, Kirigaoka, and Tetsudo courtyards">
@@ -338,7 +340,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                             <span class="craft-split-pill__in">
                               ${
                                 pillPhoto
-                                  ? `<img src="${pillPhoto}" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
+                                  ? `<img ${photoImgAttrs(c.photo.code, '240px')} alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                                   : ''
                               }
                             </span>
@@ -365,14 +367,14 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                 <div class="wse-layer wse-layer--a" id="wse-layer-a">
                   ${
                     photoUrl('WSE-A')
-                      ? `<img src="${photoUrl('WSE-A')}" alt="Cast-iron roaster at Seien Kawabata" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
+                      ? `<img ${photoImgAttrs('WSE-A', '(max-width: 767px) 90vw, 50vw')} alt="Cast-iron roaster at Seien Kawabata" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                       : ''
                   }
                 </div>
                 <div class="wse-layer wse-layer--b" id="wse-layer-b">
                   ${
                     photoUrl('WSE-B')
-                      ? `<img src="${photoUrl('WSE-B')}" alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
+                      ? `<img ${photoImgAttrs('WSE-B', '(max-width: 767px) 90vw, 50vw')} alt="Mirror-still rainwater courtyard reflection at Seien Kawabata" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />`
                       : ''
                   }
                 </div>
@@ -506,7 +508,7 @@ export function homePage(openReserve: (yard?: string, experience?: string) => vo
                   >
                     ${
                       matSrc
-                        ? `<img class="mat-panel__bg" src="${matSrc}" alt="${escapeHtml(m.name)} material texture" loading="lazy" decoding="async" />`
+                        ? `<img class="mat-panel__bg" ${photoImgAttrs(m.code, '(max-width: 767px) 90vw, 50vw')} alt="${escapeHtml(m.name)} material texture" loading="lazy" decoding="async" />`
                         : ''
                     }
                     <span class="mat-panel__scrim" aria-hidden="true"></span>
