@@ -45,6 +45,7 @@ import { homePage } from './pages/home';
 import { closeMorphDialog, initMorphDialog } from './morphDialog';
 import { initMobileUi } from './mobileUi';
 import { initScrollbar } from './scrollbar';
+import { initSound } from './sound';
 import { AppRouter } from './router';
 
 /* ==========================================================================
@@ -519,6 +520,7 @@ function initCityClock(): void {
    ========================================================================== */
 async function boot(): Promise<void> {
   initTheme();
+  initSound();
   initScrollbar();
   initSmoothScroll();
   initCustomCursor();
