@@ -1610,3 +1610,9 @@ button,
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
 }
+
+/* Sound toggle: compact icon pill; waves show when on, a cross when muted */
+.tool-pill--icon { display: inline-flex; align-items: center; justify-content: center; padding-inline: 11px; }
+.tool-pill--icon .snd-off { display: none; }
+.tool-pill--icon.is-muted .snd-wave { display: none; }
+.tool-pill--icon.is-muted .snd-off { display: inline; }
